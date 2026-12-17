@@ -1,0 +1,17 @@
+{
+  "description": "ai-sdlc-kit guard: block secret files, env dumps, force/main pushes, and commits with leaked secrets",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

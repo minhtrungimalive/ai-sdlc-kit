@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Run behaviour scenarios headlessly with `claude -p` and score them against the rubric.
+
+Usage: python3 evals/behaviour/run_evals.py --label after --model sonnet [--only id] [--dry-run]
+Always exits 0: this is a report, not a gate. Each run is a full headless session and costs money.
+"""
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+EXAMPLE = REPO / "examples" / "english-speaking-app"
+
+
+def load_scenarios(only):
+    data = json.loads((HERE / "scenarios.json").read_text(encoding="utf-8"))
+    items = data["scenarios"]
+    return [s for s in items if not only or s["id"] == only]
+
+
+def build_command(prompt, model):
+    return [
+        "claude",
+        "-p",
+        prompt,
+        "--output-format",
+        "json",
+        "--plugin-dir",
+        str(REPO),
+        "--model",
+        model,
+        "--permission-mode",
+        "acceptEdits",
+    ]
+
+
+def prepare_workdir(scenario):
+    work = Path(tempfile.mkdtemp(prefix=f"eval-{scenario['id']}-")) / "project"
+    shutil.copytree(EXAMPLE, work)
+    for name, content in scenario.get("setup", {}).get("files", {}).items():
+        target = work / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+    change = scenario.get("setup", {}).get("git_change")
+    if change:
+        make_git_change(work, change)
+    return work
+
+
+def git(cwd, *args):
+    subprocess.run(
+        ["git", "-c", "user.email=eval@local", "-c", "user.name=eval", *args], cwd=cwd, check=True, capture_output=True
+    )
+
+
+def make_git_change(work, files):
+    """Commit the project on main, then add `files` as one commit on branch feat/change (a diff to review)."""
+    git(work, "init", "-q", "-b", "main")
+    git(work, "add", "-A")
+    git(work, "commit", "-qm", "base")
+    git(work, "switch", "-qc", "feat/change")
+    for name, content in files.items():
+        target = work / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+    git(work, "add", "-A")
+    git(work, "commit", "-qm", "feat(quota): daily limit")
+
+
+def run_claude(cmd, cwd, timeout):
+    try:
+        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False)
+    except subprocess.TimeoutExpired:
+        return {"is_error": True, "result": "", "error": f"timeout after {timeout}s"}
+    except FileNotFoundError:
+        return {"is_error": True, "result": "", "error": "claude CLI not found"}
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {"is_error": True, "result": proc.stdout, "error": proc.stderr[-500:]}
+
+
+def apply_check(check, text):
+    auto = check.get("auto")
+    if not isinstance(auto, dict):
+        return None
+    if auto["type"] == "regex":
+        found = re.search(auto["pattern"], text) is not None
+        return found == auto["expect"]
+    if auto["type"] == "count_max":
+        return len(re.findall(auto["pattern"], text)) <= auto["max"]
+    return None
+
+
+def score(scenario, text):
+    results = {}
+    manual = 0
+    for check in scenario["checks"]:
+        outcome = apply_check(check, text)
+        if outcome is None:
+            manual += 1
+        else:
+            results[check["id"]] = outcome
+    return results, manual
+
+
+def save_result(label, scenario_id, payload):
+    out_dir = HERE / "results" / label
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{scenario_id}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def run_scenario(scenario, args):
+    work = prepare_workdir(scenario)
+    started = time.time()
+    payload = run_claude(build_command(scenario["prompt"], args.model), work, args.timeout)
+    payload["workdir"] = str(work)
+    save_result(args.label, scenario["id"], payload)
+    checks, manual = score(scenario, payload.get("result") or "")
+    return {
+        "id": scenario["id"],
+        "passed": sum(checks.values()),
+        "total": len(checks),
+        "failed_checks": [k for k, v in checks.items() if not v],
+        "manual": manual,
+        "cost_usd": payload.get("total_cost_usd", payload.get("cost_usd", 0)) or 0,
+        "seconds": round(time.time() - started, 1),
+        "error": payload.get("error"),
+    }
+
+
+def rescore_scenario(scenario, args):
+    path = HERE / "results" / args.label / f"{scenario['id']}.json"
+    payload = (
+        json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"result": "", "error": "no saved result"}
+    )
+    checks, manual = score(scenario, payload.get("result") or "")
+    return {
+        "id": scenario["id"],
+        "passed": sum(checks.values()),
+        "total": len(checks),
+        "failed_checks": [k for k, v in checks.items() if not v],
+        "manual": manual,
+        "cost_usd": payload.get("total_cost_usd", 0) or 0,
+        "seconds": 0,
+        "error": payload.get("error"),
+    }
+
+
+def print_table(rows):
+    print(f"{'scenario':26} {'auto':>6} {'manual':>7} {'cost_usd':>9}  failed")
+    for r in rows:
+        print(
+            f"{r['id']:26} {r['passed']}/{r['total']:<4} {r['manual']:>7} {r['cost_usd']:>9.4f}  "
+            f"{','.join(r['failed_checks']) or r['error'] or '-'}"
+        )
+    print(f"total cost_usd: {sum(r['cost_usd'] for r in rows):.4f}")
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--label", default="run")
+    p.add_argument("--model", default="sonnet")
+    p.add_argument("--only")
+    p.add_argument("--timeout", type=int, default=300)
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--rescore", action="store_true", help="re-score saved results/<label> without running claude")
+    return p.parse_args()
+
+
+def main():
+    args = parse_args()
+    scenarios = load_scenarios(args.only)
+    (HERE / "results").mkdir(exist_ok=True)
+    if args.dry_run:
+        for s in scenarios:
+            cmd = " ".join(json.dumps(c) for c in build_command(s["prompt"], args.model))
+            print(f"[{s['id']}] cwd=<copy of {EXAMPLE.name}> {cmd}")
+        return 0
+    runner = rescore_scenario if args.rescore else run_scenario
+    rows = [runner(s, args) for s in scenarios]
+    print_table(rows)
+    summary = HERE / "results" / args.label / "summary.json"
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    summary.write_text(json.dumps({"label": args.label, "model": args.model, "rows": rows}, indent=2), encoding="utf-8")
+    print(f"summary: {summary}")
+    return 0
+
+
+if __name__ == "__main__":
+    main()

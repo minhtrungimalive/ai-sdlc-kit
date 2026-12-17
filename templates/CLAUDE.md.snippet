@@ -1,0 +1,10 @@
+## AI development workflow (ai-sdlc-kit plugin)
+- For any new product, feature or non-trivial change, use the `autopilot` skill (it resumes runs via run_state.py). Small known bugs: `quick-fix`. Changes to approved behaviour: `change-proposal`.
+- Specs are the source of truth: docs/specs/ (PRD, FRD, test cases, TRD). Change the spec before changing behaviour.
+- If a spec comes from Notion/Confluence/Jira/Docs, run spec-sync check first; never build on a stale snapshot and never edit a synced spec in the repo instead of upstream.
+- Look specs up by ID with spec_index.py (get / trace); never read whole spec files.
+- Challenge my ideas with evidence (price, metrics, scope). Do not flatter. Do not guess.
+- Follow docs/stack-versions.md and docs/standards/ (STD-*). Use current docs, not memory, for APIs.
+- Never read .env or secrets, never push to main, never merge or deploy without my explicit approval.
+- "Done" means checks ran and their output is shown. Hand me a review packet at Gate 3.
+- Code must pass `quality_gate.py` on changed files; features with NFRs must pass `perf_check.py`.

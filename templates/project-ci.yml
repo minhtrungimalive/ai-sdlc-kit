@@ -1,0 +1,23 @@
+# TEMPLATE for projects that use ai-sdlc-kit. Copy to .github/workflows/ai-sdlc.yml and adjust.
+# Assumes the kit is vendored or checked out at ./.ai-sdlc-kit (e.g. a git submodule).
+name: ai-sdlc
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, submodules: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Spec lint (traceability, stale specs, ACs without tests)
+        run: python .ai-sdlc-kit/skills/spec-tools/spec_lint.py --root docs/specs --tests src tests --strict-tests
+      - name: Quality gate on changed files
+        run: python .ai-sdlc-kit/skills/clean-code/quality_gate.py --base origin/${{ github.base_ref }}
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      # Optional: perf_check against artifacts produced by your k6 / Lighthouse jobs
+      # - run: python .ai-sdlc-kit/skills/perf-optimize/perf_check.py --k6 k6-summary.json

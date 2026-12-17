@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+.pytest_cache/
+.ruff_cache/
+.ai-sdlc/state.json
+**/docs/specs/index.json
+evals/behaviour/results/

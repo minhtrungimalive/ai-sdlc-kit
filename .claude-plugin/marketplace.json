@@ -1,0 +1,16 @@
+{
+  "name": "ai-sdlc-kit",
+  "owner": {
+    "name": "minhtrungimalive"
+  },
+  "plugins": [
+    {
+      "name": "ai-sdlc-kit",
+      "source": "./",
+      "description": "Spec-driven, autonomous end-to-end SDLC with a human in the middle."
+    }
+  ],
+  "metadata": {
+    "description": "Spec-driven, autonomous end-to-end AI development workflow."
+  }
+}

@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""run_state: durable state for long autopilot runs, so a new session (or a context reset) can resume.
+
+File: .ai-sdlc/state.json (commit it on the feature branch; it is small and human-readable).
+
+  start F01 --size M [--mode interactive|autonomous]   begin a run; budget comes from the size
+  phase <name> <pending|running|done|skipped|blocked> [--note TEXT]
+  decide "<question>" [--answer TEXT]                   record a decision waiting for (or given by) the human
+  cost --tokens N [--minutes M]                         add usage (from /cost); warns when over budget
+  show                                                  print the state
+  next                                                  print the next phase to run (for resuming)
+"""
+
+import argparse
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+STATE = Path(".ai-sdlc/state.json")
+PHASES = [
+    "spec-sync",
+    "domain-primer",
+    "prd",
+    "frd",
+    "test-cases",
+    "trd",
+    "product-ui",
+    "tdd-build",
+    "perf-optimize",
+    "review",
+    "ship",
+    "retro",
+]
+SIZE_PHASES = {
+    "XS": ["tdd-build", "review", "ship"],
+    "S": ["frd", "test-cases", "tdd-build", "review", "ship"],
+    "M": ["frd", "test-cases", "trd", "tdd-build", "perf-optimize", "review", "ship", "retro"],
+    "L": PHASES,
+}
+# default token budgets per run (override in .ai-sdlc/config.json {"budgets": {"M": 600000}})
+BUDGETS = {"XS": 60_000, "S": 200_000, "M": 800_000, "L": 2_500_000}
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+
+
+def load():
+    if not STATE.exists():
+        sys.exit("no run in progress: start one with `run_state.py start F01 --size M`")
+    return json.loads(STATE.read_text(encoding="utf-8"))
+
+
+def save(s):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    s["updated_at"] = now()
+    STATE.write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def budget_for(size):
+    cfg = Path(".ai-sdlc/config.json")
+    custom = json.loads(cfg.read_text(encoding="utf-8")).get("budgets", {}) if cfg.exists() else {}
+    return int(custom.get(size, BUDGETS[size]))
+
+
+def cmd_start(a):
+    s = {
+        "feature": a.feature,
+        "size": a.size,
+        "mode": a.mode,
+        "started_at": now(),
+        "phases": {p: "pending" for p in SIZE_PHASES[a.size]},
+        "notes": {},
+        "decisions": [],
+        "usage": {"tokens": 0, "minutes": 0},
+        "budget_tokens": budget_for(a.size),
+    }
+    save(s)
+    phases = ", ".join(s["phases"])
+    print(f"run started: {a.feature} size {a.size} · phases: {phases} · budget {s['budget_tokens']:,} tokens")
+
+
+def cmd_phase(a):
+    s = load()
+    if a.name not in s["phases"]:
+        s["phases"][a.name] = "pending"  # allow adding a phase mid-run (e.g. size upgraded)
+    s["phases"][a.name] = a.status
+    if a.note:
+        s["notes"][a.name] = a.note
+    save(s)
+    print(f"{a.name}: {a.status}")
+
+
+def cmd_decide(a):
+    s = load()
+    open_q = next((d for d in s["decisions"] if d["question"] == a.question), None)
+    if open_q is None:
+        open_q = {"question": a.question, "answer": None, "asked_at": now()}
+        s["decisions"].append(open_q)
+    if a.answer:
+        open_q.update(answer=a.answer, answered_at=now())
+    save(s)
+    print(f"decision {'answered' if a.answer else 'waiting'}: {a.question}")
+
+
+def cmd_cost(a):
+    s = load()
+    s["usage"]["tokens"] += a.tokens
+    s["usage"]["minutes"] += a.minutes
+    save(s)
+    used, budget = s["usage"]["tokens"], s["budget_tokens"]
+    print(f"usage {used:,}/{budget:,} tokens ({used / budget:.0%})")
+    if used > budget:
+        print("OVER BUDGET: stop and ask the human whether to continue, cut scope, or switch cheaper models.")
+        return 1
+    return 0
+
+
+def next_phase(s):
+    waiting = [d["question"] for d in s["decisions"] if not d["answer"]]
+    if waiting:
+        return f"blocked: waiting for the human on: {waiting[0]}"
+    blocked = [p for p, st in s["phases"].items() if st == "blocked"]
+    if blocked:
+        return f"blocked: {blocked[0]} ({s['notes'].get(blocked[0], 'see notes')})"
+    todo = [p for p, st in s["phases"].items() if st in ("pending", "running")]
+    return f"next: {todo[0]}" if todo else "done: all phases complete"
+
+
+ICONS = {"done": "✅", "skipped": "⏭", "blocked": "⛔", "running": "▶"}
+
+
+def cmd_show(a):
+    s = load()
+    print(f"{s['feature']} · size {s['size']} · {s['mode']} · tokens {s['usage']['tokens']:,}/{s['budget_tokens']:,}")
+    for p, st in s["phases"].items():
+        note = f" — {s['notes'][p]}" if p in s["notes"] else ""
+        print(f"  {ICONS.get(st, '·')} {p}: {st}{note}")
+    for d in s["decisions"]:
+        print(f"  ? {d['question']} → {d['answer'] or 'WAITING'}")
+    print(next_phase(s))
+
+
+def cmd_next(a):
+    print(next_phase(load()))
+
+
+def parse_args():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    st = sub.add_parser("start")
+    st.add_argument("feature")
+    st.add_argument("--size", choices=list(SIZE_PHASES), required=True)
+    st.add_argument("--mode", choices=["interactive", "autonomous"], default="interactive")
+    ph = sub.add_parser("phase")
+    ph.add_argument("name")
+    ph.add_argument("status", choices=["pending", "running", "done", "skipped", "blocked"])
+    ph.add_argument("--note")
+    de = sub.add_parser("decide")
+    de.add_argument("question")
+    de.add_argument("--answer")
+    co = sub.add_parser("cost")
+    co.add_argument("--tokens", type=int, default=0)
+    co.add_argument("--minutes", type=int, default=0)
+    sub.add_parser("show")
+    sub.add_parser("next")
+    return ap.parse_args()
+
+
+def main():
+    a = parse_args()
+    handlers = {
+        "start": cmd_start,
+        "phase": cmd_phase,
+        "decide": cmd_decide,
+        "cost": cmd_cost,
+        "show": cmd_show,
+        "next": cmd_next,
+    }
+    return handlers[a.cmd](a) or 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,238 @@
+{
+ "autopilot": {
+  "should_trigger": [
+   "Build a referral feature for our app",
+   "Build a monthly subscription feature for the English learning app"
+  ],
+  "should_not_trigger": [
+   "What does SDLC stand for?",
+   "Fix the typo in the footer",
+   "Free users should now get 5 sessions on weekends"
+  ]
+ },
+ "change-proposal": {
+  "should_trigger": [
+   "Free users should now get 5 sessions on weekends",
+   "Change: raise the 3 sessions/day limit to 5 on weekends"
+  ],
+  "should_not_trigger": [
+   "Build a new feature from scratch",
+   "Fix a crash in the history page"
+  ]
+ },
+ "clean-code": {
+  "should_trigger": [
+   "Refactor this file, it's messy",
+   "Check the code is clean before review",
+   "Clean up this messy service file",
+   "Is this code good enough to review?"
+  ],
+  "should_not_trigger": [
+   "Make the page load faster",
+   "Write test cases"
+  ]
+ },
+ "domain-primer": {
+  "should_trigger": [
+   "I want to build a game but I know nothing about game dev",
+   "I want to build a fintech app but don't know the domain yet"
+  ],
+  "should_not_trigger": [
+   "Fix this React bug",
+   "Write test cases for F01"
+  ]
+ },
+ "engineering-standards": {
+  "should_trigger": [
+   "How should we handle concurrent balance updates?",
+   "What is our idempotency standard for payment APIs?"
+  ],
+  "should_not_trigger": [
+   "Center this div",
+   "Write the PRD"
+  ]
+ },
+ "frd": {
+  "should_trigger": [
+   "Turn F01 into a functional spec",
+   "Write the FRD for the payment feature"
+  ],
+  "should_not_trigger": [
+   "Write the PRD",
+   "Choose the database"
+  ]
+ },
+ "fresh-docs": {
+  "should_trigger": [
+   "Make sure we use the current Vue 3 APIs",
+   "Check our library versions against the latest docs"
+  ],
+  "should_not_trigger": [
+   "Write the FRD",
+   "Review the PR"
+  ]
+ },
+ "grill-me": {
+  "should_trigger": [
+   "Grill me on this idea before we build it",
+   "Question me thoroughly before writing the spec"
+  ],
+  "should_not_trigger": [
+   "Run the tests",
+   "What is a PRD?"
+  ]
+ },
+ "onboard-codebase": {
+  "should_trigger": [
+   "Set up the kit for our existing Laravel repo",
+   "This repo already has code, help me adopt the workflow"
+  ],
+  "should_not_trigger": [
+   "Start a new product idea",
+   "Write unit tests for this function"
+  ]
+ },
+ "perf-optimize": {
+  "should_trigger": [
+   "The scoring API is slow, p95 is 9s",
+   "Speed up the home page, the bundle is too heavy"
+  ],
+  "should_not_trigger": [
+   "Refactor names in this file",
+   "Write the PRD"
+  ]
+ },
+ "prd": {
+  "should_trigger": [
+   "Write the PRD for an English speaking app",
+   "Write a PRD for a new product"
+  ],
+  "should_not_trigger": [
+   "Write the technical design",
+   "Explain PRD vs FRD"
+  ]
+ },
+ "prior-art": {
+  "should_trigger": [
+   "How do mature libraries implement rate limiting? learn from them first",
+   "Find open source that does retries properly"
+  ],
+  "should_not_trigger": [
+   "Write a CRUD endpoint",
+   "Rename this variable"
+  ]
+ },
+ "product-ui": {
+  "should_trigger": [
+   "The UI looks generic, make it look like a real product",
+   "Design a design system for the app"
+  ],
+  "should_not_trigger": [
+   "Fix the API timeout",
+   "Write SQL migration"
+  ]
+ },
+ "quick-fix": {
+  "should_trigger": [
+   "The login button text has a typo, fix it",
+   "Bug: total price shows NaN when cart is empty, please fix"
+  ],
+  "should_not_trigger": [
+   "Design a new checkout flow",
+   "Write the PRD for a new product"
+  ]
+ },
+ "retro": {
+  "should_trigger": [
+   "Let's do a retro on F01",
+   "Capture lessons learned now that the feature is done",
+   "How do we prove this workflow helps?",
+   "Measure the workflow against vibe coding"
+  ],
+  "should_not_trigger": [
+   "Start a new feature",
+   "Fix a bug"
+  ]
+ },
+ "review": {
+  "should_trigger": [
+   "Review this branch before we ship",
+   "Give me an independent code review",
+   "Run a security check before release",
+   "Run a security scan, are any keys leaked?",
+   "Prepare the review for me",
+   "Put together the review packet for me to approve"
+  ],
+  "should_not_trigger": [
+   "Write the FRD",
+   "Make it faster"
+  ]
+ },
+ "ship": {
+  "should_trigger": [
+   "Open the PR for F01",
+   "Create the PR for this feature"
+  ],
+  "should_not_trigger": [
+   "Write tests",
+   "Refactor this file",
+   "Review this branch before we ship"
+  ]
+ },
+ "spec-sync": {
+  "should_trigger": [
+   "Our PRD is in Notion, import it: https://www.notion.so/...",
+   "Has the spec on Confluence changed?"
+  ],
+  "should_not_trigger": [
+   "Write a PRD from scratch",
+   "Summarise this Notion page for me"
+  ]
+ },
+ "spec-tools": {
+  "should_trigger": [
+   "Lint the specs",
+   "Trace F01-AC3 to see what is affected"
+  ],
+  "should_not_trigger": [
+   "Write a new spec",
+   "Run eslint"
+  ]
+ },
+ "tdd-build": {
+  "should_trigger": [
+   "Implement slice 1 with TDD",
+   "Code slice 2 test-first",
+   "Break F01 into tasks",
+   "Split this feature into tasks",
+   "Implement the history screen in Vue",
+   "Code the React login screen",
+   "Implement POST /api/attempts with quota",
+   "Write the backend API for quota"
+  ],
+  "should_not_trigger": [
+   "Write the PRD",
+   "Review the PR"
+  ]
+ },
+ "test-cases": {
+  "should_trigger": [
+   "Write QC test cases for F01",
+   "QC review the FRD for gaps"
+  ],
+  "should_not_trigger": [
+   "Write unit test code for quota.ts",
+   "Load test the API"
+  ]
+ },
+ "trd": {
+  "should_trigger": [
+   "Write the technical design for F01",
+   "Write the TRD for the quota feature"
+  ],
+  "should_not_trigger": [
+   "Write the PRD",
+   "Fix lint errors"
+  ]
+ }
+}

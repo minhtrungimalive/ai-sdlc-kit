@@ -1,0 +1,23 @@
+{
+  "name": "ai-sdlc-kit",
+  "version": "0.2.0",
+  "description": "Spec-driven, autonomous software delivery for Claude Code. AI does the work, you approve at every gate: PRD/FRD/test cases/TRD (written or synced from Notion, Confluence, Jira, Docs), spec linter and ID index, constitution and change proposals, clean-code and performance gates, security hooks, independent review, human review packet, resumable runs with token budgets.",
+  "author": {
+    "name": "minhtrungimalive"
+  },
+  "license": "MIT",
+  "keywords": [
+    "spec-driven",
+    "sdd",
+    "prd",
+    "frd",
+    "trd",
+    "tdd",
+    "security",
+    "review",
+    "agentic",
+    "autonomous"
+  ],
+  "homepage": "https://github.com/minhtrungimalive/ai-sdlc-kit",
+  "repository": "https://github.com/minhtrungimalive/ai-sdlc-kit"
+}

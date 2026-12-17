@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "ai-sdlc-kit": {
+      "source": { "source": "github", "repo": "minhtrungimalive/ai-sdlc-kit" }
+    }
+  },
+  "enabledPlugins": {
+    "ai-sdlc-kit@ai-sdlc-kit": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./**/secrets/**)"
+    ]
+  }
+}

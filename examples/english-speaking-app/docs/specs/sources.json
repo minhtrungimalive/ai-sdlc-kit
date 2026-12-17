@@ -1,0 +1,16 @@
+{
+  "docs": [
+    {
+      "spec": "docs/specs/PRD.md",
+      "adapter": "file",
+      "ref": "upstream/notion-prd-export.md",
+      "url": "https://www.notion.so/example-SpeakDaily-PRD",
+      "remote_version": "sha256:122093a734960ce4",
+      "state": "in-sync",
+      "checked_version": "sha256:122093a734960ce4",
+      "synced_at": "2026-12-17T10:47:38+00:00",
+      "spec_hash": "sha256:2da4d8a320e91602",
+      "checked_at": "2026-12-17T10:47:34+00:00"
+    }
+  ]
+}

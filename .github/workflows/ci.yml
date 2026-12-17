@@ -1,0 +1,26 @@
+# CI for the ai-sdlc-kit repository itself: tests, lint, plugin validation.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest ruff
+      - run: ruff format --check . && ruff check .
+      - run: python -m pytest -q
+      - run: python skills/clean-code/quality_gate.py --all --no-tools
+      - name: shellcheck
+        run: shellcheck scripts/*.sh
+      - name: Validate plugin manifest
+        run: |
+          npm install -g @anthropic-ai/claude-code >/dev/null 2>&1 || true
+          if command -v claude >/dev/null; then claude plugin validate .; else echo "claude CLI unavailable: validation not verified"; fi
