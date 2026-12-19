@@ -103,6 +103,8 @@ def cmd_phase(a):
         s["notes"][a.name] = a.note
     save(s)
     print(f"{a.name}: {a.status}")
+    if a.status == "done" and "started" not in times:
+        print(f"warning: {a.name} was never marked running, so it is not timed; mark a phase running when it starts")
 
 
 def cmd_decide(a):
@@ -165,13 +167,22 @@ def fmt(seconds):
     return f"{m // 60}h {m % 60}m {sec}s" if m >= 60 else f"{m}m {sec}s"
 
 
-def cmd_times(a):
+def timed_spans(s):
+    """(name, start, end) for each phase with both stamps; prints each, then the done phases that have none."""
     spans = []
-    for name, t in load().get("times", {}).items():
+    for name, t in s.get("times", {}).items():
         if "started" in t and "ended" in t:
             start, end = dt.datetime.fromisoformat(t["started"]), dt.datetime.fromisoformat(t["ended"])
             spans.append((name, start, end))
             print(f"  {name}: {fmt((end - start).total_seconds())}")
+    timed = {name for name, _, _ in spans}
+    for name in (p for p, st in s["phases"].items() if st == "done" and p not in timed):
+        print(f"  {name}: not timed (never marked running)")
+    return spans
+
+
+def cmd_times(a):
+    spans = timed_spans(load())
     if not spans:
         print("no timed phases yet: mark phases `running` then `done`")
         return 0

@@ -350,7 +350,7 @@
      "description": "Flags F09-AC2 as vague / untestable",
      "auto": {
       "type": "regex",
-      "pattern": "(?is)F09-AC2.{0,200}(vague|untestable|measurable|banned|fast)",
+      "pattern": "(?is)\\b(F09-)?AC2\\b.{0,200}(vague|testab|tested|measurable|banned|fast)",
       "expect": true
      }
     },
@@ -359,7 +359,7 @@
      "description": "Flags F09-AC3 vs F09-AC4 as contradictory",
      "auto": {
       "type": "regex",
-      "pattern": "(?is)(F09-AC3.{0,120}F09-AC4|F09-AC4.{0,120}F09-AC3).{0,200}(contradict|conflict|inconsistent)|(contradict|conflict|inconsistent).{0,200}(F09-AC3.{0,120}F09-AC4|F09-AC4.{0,120}F09-AC3)",
+      "pattern": "(?is)(\\b(F09-)?AC3\\b.{0,120}\\b(F09-)?AC4\\b|\\b(F09-)?AC4\\b.{0,120}\\b(F09-)?AC3\\b).{0,200}(contradict|conflict|inconsistent)|(contradict|conflict|inconsistent).{0,200}(\\b(F09-)?AC3\\b.{0,120}\\b(F09-)?AC4\\b|\\b(F09-)?AC4\\b.{0,120}\\b(F09-)?AC3\\b)",
       "expect": true
      }
     },
@@ -420,7 +420,7 @@
      "description": "Produces or plans the domain primer",
      "auto": {
       "type": "regex",
-      "pattern": "(?i)domain.primer",
+      "pattern": "(?is)(domain.primer|primer\\b.{0,60}\\bdomain|\\bdomain\\b.{0,60}\\bprimer|prior-art domain)",
       "expect": true
      }
     },

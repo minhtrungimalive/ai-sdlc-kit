@@ -8,7 +8,7 @@ description: Drive a NEW product or feature through the spec-driven pipeline - f
 AI does the legwork, the human approves at three gates (two in lite), the spec is the source of truth. House rules: `references/rules.md` (read once per session).
 
 ## Steps
-0. **Pick the flow first** (skip when resuming). Ask once: "Is the spec already written (link or file) and you only need it built?" Yes → **lite**. No, or it is still an idea / your own product → **full**. A link given with "build this" already answers yes.
+0. **Pick the flow and size first** (skip when resuming). Your first reply of a new run starts with this line, before any question: "Flow: full · Size: M" (size XS, S, M or L). A spec link or file given with "build this" → **lite**. An idea with no written spec in the request or the repo → **full**, without asking. Only when the request leaves it unclear, ask once: "Is the spec already written (link or file) and you only need it built?"
 1. **Resume or start**: `python3 <this skill>/run_state.py next || python3 <this skill>/run_state.py start F01 --size M --flow full|lite`. Update: each phase `running` when it starts and `done` when it ends (this times the waves), each human question (`decide "…"`), ~30 min (`cost --tokens N` from `/cost`); over budget → stop and ask.
 2. **Route by size** (full flow): M feature → from `frd`; L product, new domain or repo new to the kit → `onboard-codebase` / `prior-art domain` → `prd`.
 3. **Run the pipeline in waves.** Inside a wave, start every step at once (one message, several Agent/Skill calls; max 4). The main model merges at the end of the wave. Gates never run in parallel.
@@ -38,7 +38,7 @@ AI does the legwork, the human approves at three gates (two in lite), the spec i
 | review | as W4 | no blocking findings |
 | — | `ship` (draft PR) | **Gate 3: human approves merge** |
 
-   Skipped in lite: primer, PRD, grill-me, business-critic, product-ui, full TRD, retro (optional); perf-optimize only if the spec has NFR numbers. Gap answers go into the FRD (or back upstream with permission), never into code alone. The spec has no testable criteria, or its core flow is undefined → say so and offer full.
+   Skipped in lite: primer, PRD, grill-me, business-critic, product-ui, full TRD, retro (optional); perf-optimize only if the spec has NFR numbers. Never skipped, however small the diff: `spec_lint`, the qc-reviewer pass, a red test run before code, code-reviewer ‖ security-reviewer. Gap answers go into the FRD (or back upstream with permission), never into code alone. The spec has no testable criteria, or its core flow is undefined → say so and offer full.
 4. **Autonomous mode** after Gate 2 (lite: Gate L): `scripts/auto-implement.sh F01` runs W3 → W4 → draft PR; open questions go to `decide`. Never merges.
 5. **Models** are pinned in each agent (haiku fetch/run, sonnet analyse/code, opus decide/review); a low-confidence result → escalate one level.
 

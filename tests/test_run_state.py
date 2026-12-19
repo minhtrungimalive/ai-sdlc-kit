@@ -80,3 +80,13 @@ def test_lite_flow_skips_spec_writing(tmp_path):
 def test_full_flow_is_the_default(tmp_path):
     rs(tmp_path, "start", "F06", "--size", "S")
     assert "flow full" in rs(tmp_path, "show")[1]
+
+
+def test_done_without_running_is_reported_untimed(tmp_path):
+    rs(tmp_path, "start", "F06", "--size", "M", "--flow", "lite")
+    rs(tmp_path, "phase", "spec-sync", "running")
+    rs(tmp_path, "phase", "spec-sync", "done")
+    assert "never marked running" in rs(tmp_path, "phase", "gap-check", "done")[1]
+    out = rs(tmp_path, "times")[1]
+    assert "gap-check: not timed (never marked running)" in out
+    assert "spec-sync: not timed" not in out
