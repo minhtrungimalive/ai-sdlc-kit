@@ -8,7 +8,7 @@ description: Implement (write code for) an approved feature - screens, API endpo
 Small vertical slices, tests first, evidence always.
 
 ## Steps
-1. **Plan slices** once; append `## Slices` to the feature `trd.md`:
+1. **Plan slices** once; append `## Slices` to the feature `trd.md` (lite flow: create it with only this section, from the FRD and the code map):
    `| # | P | Slice | ACs | Files (expected) | Risk retired |` — vertical (UI → API → data), small, risk order, slice 1 = walking skeleton, files in backticks, every AC covered. Mark `[P]` in column P when a slice touches no file of another unfinished slice and doesn't depend on it.
 2. **Run in waves**: all `[P]` slices of the current wave start at once, one `implementer` (sonnet, own worktree) each, max 4; then the rest in order. Brief per slice: the row, `spec_index.py get` of its ACs/TCs, TRD rows, STD ids, `docs/stack-versions.md`.
 3. **Each implementer**: **red** (tests from test-cases.md, AC id in names, show the right failure) → **green** (minimum code, show output) → **refactor** with `clean-code` (`quality_gate.py --base main` PASS) → commit `feat(scope): … (F01-AC6)`.

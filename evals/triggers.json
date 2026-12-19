@@ -2,7 +2,9 @@
  "autopilot": {
   "should_trigger": [
    "Build a referral feature for our app",
-   "Build a monthly subscription feature for the English learning app"
+   "Build a monthly subscription feature for the English learning app",
+   "Build F07 from this Notion spec, it's already written: https://www.notion.so/team/F07-export",
+   "The spec is in Jira PAY-120, just build it"
   ],
   "should_not_trigger": [
    "What does SDLC stand for?",
@@ -185,7 +187,8 @@
   ],
   "should_not_trigger": [
    "Write a PRD from scratch",
-   "Summarise this Notion page for me"
+   "Summarise this Notion page for me",
+   "Build F07 from this Notion spec, it's already written: https://www.notion.so/team/F07-export"
   ]
  },
  "spec-tools": {

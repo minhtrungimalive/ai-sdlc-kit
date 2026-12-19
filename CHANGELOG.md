@@ -5,6 +5,7 @@
 - Same failure twice or no known approach → `prior-art stuck` (tdd-build, implementer, quick-fix, autopilot).
 - `domain-primer` merged into `prior-art` (domain mode); `test-cases` merged into `frd`. 20 skills; always-loaded descriptions −12%.
 - Trigger wording fixes for product-ui, tdd-build, ship; all frontmatter parses as strict YAML.
+- **Lite flow** (`run_state.py start … --flow lite`): spec already exists → pull, gap-check, one human gate, build, review, draft PR. autopilot asks which flow first.
 - 5 harder behaviour scenarios; `run_state.py times` measures wave durations; `scripts/token_audit.py`.
 ### Self-improvement round (see docs/improve/REPORT.md)
 - Parallel waves W0–W4 in autopilot; `[P]` slices in parallel worktrees (`implementer` has `isolation: worktree`); `maxTurns` on every agent.

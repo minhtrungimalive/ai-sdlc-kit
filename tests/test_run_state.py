@@ -66,3 +66,17 @@ def test_overlapping_phases_show_parallel_saving(tmp_path, monkeypatch):
         rs(tmp_path, "phase", name, status)
     out = rs(tmp_path, "times")[1]
     assert "wall clock: 30m 0s · sum of phases: 50m 0s · saved by parallel waves: 20m 0s" in out
+
+
+def test_lite_flow_skips_spec_writing(tmp_path):
+    code, out = rs(tmp_path, "start", "F05", "--size", "M", "--flow", "lite")
+    assert code == 0
+    phases = out.split("phases:")[1].split("·")[0]
+    assert [p.strip() for p in phases.split(",")] == ["spec-sync", "gap-check", "tdd-build", "review", "ship"]
+    assert "next: spec-sync" in rs(tmp_path, "next")[1]
+    assert "flow lite" in rs(tmp_path, "show")[1]
+
+
+def test_full_flow_is_the_default(tmp_path):
+    rs(tmp_path, "start", "F06", "--size", "S")
+    assert "flow full" in rs(tmp_path, "show")[1]

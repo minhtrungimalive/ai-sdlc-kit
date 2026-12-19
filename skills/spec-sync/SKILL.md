@@ -1,6 +1,6 @@
 ---
 name: spec-sync
-description: Import and keep in sync specs that live in Notion, Confluence, Jira, Google Docs or another repo, blocking work on stale copies. Use when given a link to an external spec or asked whether specs are up to date; not for summarising a page.
+description: Import and keep in sync specs that live in Notion, Confluence, Jira, Google Docs or another repo, blocking work on stale copies. Use when given a link to an external spec to import, or asked whether specs are up to date; not for summarising a page, or for building from it (autopilot lite).
 ---
 
 # spec-sync

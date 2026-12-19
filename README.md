@@ -35,6 +35,8 @@ flowchart TD
     CP -->|"spec updated, then build"| AP
 ```
 
+**Two flows.** autopilot asks first whether the spec already exists. Building your own product from an idea → **full** flow (PRD → FRD → TRD, three gates). Spec already in Notion / Jira / Docs and you only need it built → **lite** flow: pull the spec, check its gaps, answer them once, build, review, draft PR (two gates).
+
 You can also just talk ("build X", "review this", "split this into tasks") — each skill has a description Claude uses to route the request.
 
 ### 2. The pipeline

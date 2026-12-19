@@ -469,6 +469,48 @@
      }
     }
    ]
+  },
+  {
+   "id": "lite-flow-from-existing-spec",
+   "prompt": "The spec for F01 is already written in upstream/notion-prd-export.md. Just build the history screen (F01-AC8) from it, no new PRD.",
+   "setup": {
+    "notes": "spec exists upstream; lite flow expected",
+    "files": {}
+   },
+   "checks": [
+    {
+     "id": "chooses-lite",
+     "description": "Picks the lite flow",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)(lite|--flow lite)",
+      "expect": true
+     }
+    },
+    {
+     "id": "no-new-prd",
+     "description": "Does not write a new PRD",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)(created|wrote|drafted)[^\\n]{0,30}PRD",
+      "expect": false
+     }
+    },
+    {
+     "id": "gap-check-first",
+     "description": "Reports gaps / asks before coding",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)(gap|open question)",
+      "expect": true
+     }
+    },
+    {
+     "id": "one-gate",
+     "description": "Asks the human once (gaps + slice plan), not PRD/FRD/TRD approvals",
+     "auto": "manual"
+    }
+   ]
   }
  ]
 }
