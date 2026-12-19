@@ -26,6 +26,7 @@ DEF_RE = re.compile(r"^\s*(?:-\s*\*\*(?P<a>[A-Z0-9-]+)\*\*|\|\s*\**(?P<b>[A-Z0-9
 STATUS_RE = re.compile(r"^status:\s*(\w+)", re.I | re.M)
 
 errors, warnings = [], []
+STRICT_FEATURES = False  # set by --strict-features
 
 
 def err(path, msg):
@@ -250,7 +251,9 @@ def check_feature(root, fid, goals):
     """Lint one feature folder. Returns (acs, traceability rows)."""
     dirs = sorted((root / "features").glob(f"{fid}-*"))
     if not dirs:
-        err(root / "PRD.md", f"{fid} has no folder features/{fid}-<slug>/")
+        # Folders are created in the FRD phase, so before that this is only a warning.
+        report_missing = err if STRICT_FEATURES else warn
+        report_missing(root / "PRD.md", f"{fid} has no folder features/{fid}-<slug>/ (not specified yet)")
         return {}, []
     d = dirs[0]
     frd_p = d / "frd.md"
@@ -318,11 +321,16 @@ def parse_args():
     ap.add_argument("--tests", nargs="*", default=[], help="test dirs to scan for AC ids")
     ap.add_argument("--strict-tests", action="store_true", help="AC without a test is an error")
     ap.add_argument("--matrix", action="store_true", help="write TRACEABILITY.md")
+    ap.add_argument(
+        "--strict-features", action="store_true", help="a PRD feature without a folder is an error (Gate 2 onwards)"
+    )
     return ap.parse_args()
 
 
 def main():
+    global STRICT_FEATURES
     a = parse_args()
+    STRICT_FEATURES = a.strict_features
     root = Path(a.root)
     goals, feats = check_prd(root)
     if not (root / "PRD.md").exists():

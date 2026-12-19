@@ -102,3 +102,27 @@ def test_module_prefixed_feature(example):
     )
     code, out = lint(example)
     assert "PAY-F0101 has no folder" in out
+
+
+def _add_unspecified_feature(example):
+    edit(
+        example,
+        "docs/specs/PRD.md",
+        "| F02 | Daily streak",
+        "| F03 | Leaderboard | P1 | G1 | |\n| F02 | Daily streak",
+    )
+
+
+def test_feature_without_folder_is_a_warning_before_frd(example):
+    """Gate 1 must be passable: feature folders are created in the FRD phase."""
+    _add_unspecified_feature(example)
+    code, out = lint(example)
+    assert "WARN" in out and "F03 has no folder" in out
+    assert "ERROR  docs/specs/PRD.md: F03 has no folder" not in out
+
+
+def test_feature_without_folder_is_an_error_when_strict(example):
+    _add_unspecified_feature(example)
+    code, out = lint(example, "--strict-features")
+    assert code == 1
+    assert "F03 has no folder" in out and "ERROR" in out

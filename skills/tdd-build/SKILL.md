@@ -16,4 +16,4 @@ Small vertical slices, tests first, evidence always.
 5. **Escalate, don't guess**: spec wrong → FRD first (`change-proposal` if approved); same failure 3× → stop and report.
 
 ## Gate
-All slices merged; `spec_lint.py --tests <dirs> --strict-tests` 0 errors; full suite green with output.
+All slices merged; `spec_lint.py --tests <dirs> --strict-tests --strict-features` 0 errors; full suite green with output.
