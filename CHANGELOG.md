@@ -1,6 +1,11 @@
 # Changelog
 
 ## 0.2.0 (unreleased)
+### Stuck → prior art, leaner kit (see docs/improve/REPORT-20261219.md)
+- Same failure twice or no known approach → `prior-art stuck` (tdd-build, implementer, quick-fix, autopilot).
+- `domain-primer` merged into `prior-art` (domain mode); `test-cases` merged into `frd`. 20 skills; always-loaded descriptions −12%.
+- Trigger wording fixes for product-ui, tdd-build, ship; all frontmatter parses as strict YAML.
+- 5 harder behaviour scenarios; `run_state.py times` measures wave durations; `scripts/token_audit.py`.
 ### Self-improvement round (see docs/improve/REPORT.md)
 - Parallel waves W0–W4 in autopilot; `[P]` slices in parallel worktrees (`implementer` has `isolation: worktree`); `maxTurns` on every agent.
 - Tokens per size-M run −25% (13,682 → 10,249); always-loaded descriptions −37% (2,380 → 1,498); no rule lost (32/32 key rules checked).

@@ -11,7 +11,7 @@ Small change, same evidence.
 1. **Fits?** Behaviour already clear, few files, no data model / auth / payment / public API. Changes an approved AC → `change-proposal`; grows past S → `autopilot`.
 2. **Locate** by grep, or `spec_index.py trace <AC>`.
 3. **Reproduce** with a failing test (AC id in the name if any); show it fails for the right reason. (Pure text typos: skip the test, say so.)
-4. **Fix** the minimum; run the test and related suite.
+4. **Fix** the minimum; run the test and related suite. Two fixes fail, or the cause is still unclear → `prior-art stuck` with the failing output before a third try.
 5. **Gate**: `quality_gate.py --base main` PASS; scanners only if input handling, auth or dependencies changed; `code-reviewer` only for money, auth, concurrency or data.
 6. **Commit** `fix(scope): … (F01-AC3)` on a branch; push/PR only with the human's OK.
 

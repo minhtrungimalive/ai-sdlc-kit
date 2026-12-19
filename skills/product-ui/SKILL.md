@@ -1,6 +1,6 @@
 ---
 name: product-ui
-description: In this kit's pipeline, design a product's UI before it is built - reference products, a design system with tokens, every screen state, screenshot critique (design only, not implementation). Use when designing screens or a design system, or when the UI looks generic or amateur ("looks like a student project").
+description: Design a product's UI before it is built, or redesign one that looks generic or amateur - reference products, design tokens, every screen state, screenshot critique. Design only; building it is tdd-build.
 ---
 
 # product-ui

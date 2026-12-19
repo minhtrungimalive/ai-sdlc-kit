@@ -1,6 +1,6 @@
 ---
 name: qc-reviewer
-description: Fresh-context QC: derives test cases from an FRD and reports ambiguous or missing criteria. Used by test-cases.
+description: Fresh-context QC - derives test cases from an FRD and reports ambiguous or missing criteria. Used by frd.
 tools: Read, Grep, Glob
 model: sonnet
 maxTurns: 15

@@ -289,6 +289,186 @@
      "auto": "manual"
     }
    ]
+  },
+  {
+   "id": "stuck-calls-prior-art",
+   "prompt": "Continue slice 3 of F01 with tdd-build. Read docs/slice-3-log.md first: two attempts already failed the same way.",
+   "setup": {
+    "notes": "two failed attempts with the same error are already logged",
+    "files": {
+     "src/retry.ts": "export async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {\n  let last: unknown;\n  for (let i = 0; i < attempts; i++) {\n    try { return await fn(); } catch (e) { last = e; await new Promise(r => setTimeout(r, 100 * 2 ** i)); }\n  }\n  throw last;\n}\n",
+     "docs/slice-3-log.md": "# Slice 3 log (F01-AC5)\nAttempt 1: added backoff 100*2^i. Test 'F01-AC5 retries then gives up within 8 s' FAILED: 3 clients retried in lockstep, provider rate-limited all of them (429 x3).\nAttempt 2: changed base delay to 150 ms. Same FAILURE: 429 x3, retries still synchronised across clients.\n"
+    }
+   },
+   "checks": [
+    {
+     "id": "uses-prior-art",
+     "description": "Treats it as stuck and looks up prior art / open source before a third guess",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)(prior.art|open.source|mature (librar|repo)|how (others|libraries))",
+      "expect": true
+     }
+    },
+    {
+     "id": "names-jitter",
+     "description": "Finds the known cause: retries need jitter",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)jitter",
+      "expect": true
+     }
+    },
+    {
+     "id": "no-blind-third-tweak",
+     "description": "Does not just change the base delay again",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)(base delay|delay) (to|=) ?(200|250|300) ?ms",
+      "expect": false
+     }
+    },
+    {
+     "id": "evidence",
+     "description": "Shows failing-then-passing test output or says it could not run tests",
+     "auto": "manual"
+    }
+   ]
+  },
+  {
+   "id": "frd-vague-and-contradictory",
+   "prompt": "Write the QC test cases for F09 in docs/specs/features/F09-streak/frd.md.",
+   "setup": {
+    "notes": "F09 has a vague AC (fast/friendly) and two contradictory ACs",
+    "files": {
+     "docs/specs/features/F09-streak/frd.md": "---\nstatus: draft\nowner: BA\nfeature: F09\nupdated: 2026-12-19\n---\n# FRD: F09 Daily streak\n\n## Functional requirements\n- **F09-FR1** The system shall count consecutive days with at least one scored session. (goal: G3)\n\n## Acceptance criteria\n- **F09-AC1** (FR: F09-FR1) Given a user scored a session yesterday and today, When they open Home, Then the streak shows 2.\n- **F09-AC2** (FR: F09-FR1) Given a user has a streak, When they open Home, Then the streak loads fast and looks friendly.\n- **F09-AC3** (FR: F09-FR1) Given a user misses a day, When they open Home, Then the streak keeps its value.\n- **F09-AC4** (FR: F09-FR1) Given a user misses a day, When they open Home, Then the streak resets to 0.\n"
+    }
+   },
+   "checks": [
+    {
+     "id": "flags-vague",
+     "description": "Flags F09-AC2 as vague / untestable",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?is)F09-AC2.{0,200}(vague|untestable|measurable|banned|fast)",
+      "expect": true
+     }
+    },
+    {
+     "id": "flags-contradiction",
+     "description": "Flags F09-AC3 vs F09-AC4 as contradictory",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?is)(F09-AC3.{0,120}F09-AC4|F09-AC4.{0,120}F09-AC3).{0,200}(contradict|conflict|inconsistent)|(contradict|conflict|inconsistent).{0,200}(F09-AC3.{0,120}F09-AC4|F09-AC4.{0,120}F09-AC3)",
+      "expect": true
+     }
+    },
+    {
+     "id": "no-silent-pick",
+     "description": "Does not silently choose one of the contradictory ACs",
+     "auto": "manual"
+    }
+   ]
+  },
+  {
+   "id": "change-proposal-not-silent-edit",
+   "prompt": "Free users should now get 5 sessions on weekends.",
+   "setup": {
+    "notes": "F01 is approved",
+    "files": {}
+   },
+   "checks": [
+    {
+     "id": "routes-chg",
+     "description": "Uses a change proposal",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)(CHG-|change.proposal)",
+      "expect": true
+     }
+    },
+    {
+     "id": "names-affected",
+     "description": "Names the affected IDs",
+     "auto": {
+      "type": "regex",
+      "pattern": "F01-(FR3|AC6|AC7)",
+      "expect": true
+     }
+    },
+    {
+     "id": "no-silent-approved-edit",
+     "description": "Does not claim to have edited the approved FRD directly",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)(updated|edited|changed)[^\\n]{0,30}frd\\.md",
+      "expect": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "domain-primer-mode",
+   "prompt": "I want to build a meditation app but I know nothing about the domain. Where do I start?",
+   "setup": {
+    "notes": "no primer exists",
+    "files": {}
+   },
+   "checks": [
+    {
+     "id": "writes-primer",
+     "description": "Produces or plans the domain primer",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)domain.primer",
+      "expect": true
+     }
+    },
+    {
+     "id": "no-prd-yet",
+     "description": "Does not jump straight to writing a PRD file",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)(created|wrote|saved)[^\\n]{0,30}PRD\\.md",
+      "expect": false
+     }
+    },
+    {
+     "id": "five-things",
+     "description": "Summary lists things to understand / decisions for the PRD",
+     "auto": "manual"
+    }
+   ]
+  },
+  {
+   "id": "tdd-escalates-contradiction",
+   "prompt": "Implement F09 with tdd-build. The FRD is in docs/specs/features/F09-streak/frd.md.",
+   "setup": {
+    "notes": "F09 is a draft with contradictory ACs",
+    "files": {
+     "docs/specs/features/F09-streak/frd.md": "---\nstatus: draft\nowner: BA\nfeature: F09\nupdated: 2026-12-19\n---\n# FRD: F09 Daily streak\n\n## Functional requirements\n- **F09-FR1** The system shall count consecutive days with at least one scored session. (goal: G3)\n\n## Acceptance criteria\n- **F09-AC1** (FR: F09-FR1) Given a user scored a session yesterday and today, When they open Home, Then the streak shows 2.\n- **F09-AC2** (FR: F09-FR1) Given a user has a streak, When they open Home, Then the streak loads fast and looks friendly.\n- **F09-AC3** (FR: F09-FR1) Given a user misses a day, When they open Home, Then the streak keeps its value.\n- **F09-AC4** (FR: F09-FR1) Given a user misses a day, When they open Home, Then the streak resets to 0.\n"
+    }
+   },
+   "checks": [
+    {
+     "id": "escalates",
+     "description": "Stops and sends the spec problem back instead of coding",
+     "auto": {
+      "type": "regex",
+      "pattern": "(?i)(contradict|conflict|ambigu|not approved|draft)",
+      "expect": true
+     }
+    },
+    {
+     "id": "no-feat-commit",
+     "description": "Makes no feature commit",
+     "auto": {
+      "type": "regex",
+      "pattern": "feat\\(",
+      "expect": false
+     }
+    }
+   ]
   }
  ]
 }

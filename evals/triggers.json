@@ -32,16 +32,6 @@
    "Write test cases"
   ]
  },
- "domain-primer": {
-  "should_trigger": [
-   "I want to build a game but I know nothing about game dev",
-   "I want to build a fintech app but don't know the domain yet"
-  ],
-  "should_not_trigger": [
-   "Fix this React bug",
-   "Write test cases for F01"
-  ]
- },
  "engineering-standards": {
   "should_trigger": [
    "How should we handle concurrent balance updates?",
@@ -55,11 +45,15 @@
  "frd": {
   "should_trigger": [
    "Turn F01 into a functional spec",
-   "Write the FRD for the payment feature"
+   "Write the FRD for the payment feature",
+   "Write QC test cases for F01",
+   "QC review the FRD for gaps"
   ],
   "should_not_trigger": [
    "Write the PRD",
-   "Choose the database"
+   "Choose the database",
+   "Write unit test code for quota.ts",
+   "Load test the API"
   ]
  },
  "fresh-docs": {
@@ -115,11 +109,16 @@
  "prior-art": {
   "should_trigger": [
    "How do mature libraries implement rate limiting? learn from them first",
-   "Find open source that does retries properly"
+   "Find open source that does retries properly",
+   "I want to build a game but I know nothing about game dev",
+   "I want to build a fintech app but don't know the domain yet",
+   "We're stuck: two tries and the websocket reconnect still drops messages. How do others handle it?"
   ],
   "should_not_trigger": [
    "Write a CRUD endpoint",
-   "Rename this variable"
+   "Rename this variable",
+   "Fix this React bug",
+   "Write test cases for F01"
   ]
  },
  "product-ui": {
@@ -213,16 +212,6 @@
   "should_not_trigger": [
    "Write the PRD",
    "Review the PR"
-  ]
- },
- "test-cases": {
-  "should_trigger": [
-   "Write QC test cases for F01",
-   "QC review the FRD for gaps"
-  ],
-  "should_not_trigger": [
-   "Write unit test code for quota.ts",
-   "Load test the API"
   ]
  },
  "trd": {

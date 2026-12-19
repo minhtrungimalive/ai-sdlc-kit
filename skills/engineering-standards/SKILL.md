@@ -1,6 +1,6 @@
 ---
 name: engineering-standards
-description: Cite proven engineering standards by ID (payments/ledgers, concurrency, API contracts, security, reliability, data) in designs and reviews. Use when choosing a standard or pattern for money movement, balances, counters, API contracts, auth, integrations or data changes.
+description: Cite proven engineering standards by ID in designs and reviews. Use when choosing how to handle money movement, balances, counters, concurrency, API contracts, auth, integrations or data changes.
 ---
 
 # engineering-standards

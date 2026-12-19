@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Open the draft PR for a reviewed change and stop for human approval before merge ("open the PR", "create a PR"). Use only when opening the PR or releasing; not for reviewing code.
+description: Open the draft PR for a reviewed change and stop for human approval before merge. Use for "open the PR", "create a PR" or a release; not for code review or security checks (review).
 ---
 
 # ship

@@ -9,11 +9,13 @@ File: .ai-sdlc/state.json (commit it on the feature branch; it is small and huma
   cost --tokens N [--minutes M]                         add usage (from /cost); warns when over budget
   show                                                  print the state
   next                                                  print the next phase to run (for resuming)
+  times                                                 phase durations, wall clock, time saved by parallel waves
 """
 
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -43,7 +45,8 @@ BUDGETS = {"XS": 60_000, "S": 200_000, "M": 800_000, "L": 2_500_000}
 
 
 def now():
-    return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+    fixed = os.environ.get("RUN_STATE_NOW")  # tests only
+    return fixed or dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
 
 def load():
@@ -86,6 +89,11 @@ def cmd_phase(a):
     if a.name not in s["phases"]:
         s["phases"][a.name] = "pending"  # allow adding a phase mid-run (e.g. size upgraded)
     s["phases"][a.name] = a.status
+    times = s.setdefault("times", {}).setdefault(a.name, {})
+    if a.status == "running":
+        times["started"] = now()
+    elif a.status in ("done", "skipped") and "started" in times:
+        times["ended"] = now()
     if a.note:
         s["notes"][a.name] = a.note
     save(s)
@@ -146,6 +154,28 @@ def cmd_next(a):
     print(next_phase(load()))
 
 
+def fmt(seconds):
+    m, sec = divmod(int(seconds), 60)
+    return f"{m // 60}h {m % 60}m {sec}s" if m >= 60 else f"{m}m {sec}s"
+
+
+def cmd_times(a):
+    spans = []
+    for name, t in load().get("times", {}).items():
+        if "started" in t and "ended" in t:
+            start, end = dt.datetime.fromisoformat(t["started"]), dt.datetime.fromisoformat(t["ended"])
+            spans.append((name, start, end))
+            print(f"  {name}: {fmt((end - start).total_seconds())}")
+    if not spans:
+        print("no timed phases yet: mark phases `running` then `done`")
+        return 0
+    wall = (max(e for _, _, e in spans) - min(s for _, s, _ in spans)).total_seconds()
+    total = sum((e - s).total_seconds() for _, s, e in spans)
+    saved = fmt(max(total - wall, 0))
+    print(f"wall clock: {fmt(wall)} · sum of phases: {fmt(total)} · saved by parallel waves: {saved}")
+    return 0
+
+
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -165,6 +195,7 @@ def parse_args():
     co.add_argument("--minutes", type=int, default=0)
     sub.add_parser("show")
     sub.add_parser("next")
+    sub.add_parser("times")
     return ap.parse_args()
 
 
@@ -177,6 +208,7 @@ def main():
         "cost": cmd_cost,
         "show": cmd_show,
         "next": cmd_next,
+        "times": cmd_times,
     }
     return handlers[a.cmd](a) or 0
 

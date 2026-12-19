@@ -1,6 +1,6 @@
 ---
 name: repo-scout
-description: Cheap mechanical worker: find files, map a repo, run commands and summarise output. Used by many skills.
+description: Cheap mechanical worker - find files, map a repo, run commands and summarise output. Used by many skills.
 tools: Bash, Read, Grep, Glob
 model: haiku
 maxTurns: 15
