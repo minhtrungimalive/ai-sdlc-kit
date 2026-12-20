@@ -126,3 +126,16 @@ def test_feature_without_folder_is_an_error_when_strict(example):
     code, out = lint(example, "--strict-features")
     assert code == 1
     assert "F03 has no folder" in out and "ERROR" in out
+
+
+def test_feature_named_like_later_is_still_linted(example):
+    """Only a cell that says deferred/later skips a feature; "Collateral" in a name must not."""
+    edit(
+        example,
+        "docs/specs/PRD.md",
+        "| F02 | Daily streak",
+        "| F04 | Collateral top-up | P0 | G1 | |\n| F02 | Daily streak",
+    )
+    code, out = lint(example)
+    assert "F04 has no folder" in out
+    assert "F02 has no folder" not in out  # still deferred

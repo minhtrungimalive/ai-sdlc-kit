@@ -62,10 +62,14 @@ def changed_files(base, all_files):
         _, untracked = sh(["git", "ls-files", "--others", "--exclude-standard"])
         out = tracked + "\n" + untracked
     else:
-        _, a = sh(["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD"])
+        code, a = sh(["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD"])
+        if code != 0:  # a missing base would silently skip every committed change and PASS
+            print(f"quality_gate: cannot diff against base '{base}': {a[-200:]}", file=sys.stderr)
+            print("Pass the branch this work started from, e.g. --base master or --base develop.", file=sys.stderr)
+            sys.exit(2)
         _, b = sh(["git", "diff", "--name-only", "--diff-filter=ACMR"])
         _, c = sh(["git", "ls-files", "--others", "--exclude-standard"])
-        out = "\n".join([a if not a.startswith("fatal") else "", b, c])
+        out = "\n".join([a, b, c])
     files = sorted({f for f in out.splitlines() if f and Path(f).is_file()})
     return files
 

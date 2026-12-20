@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 SECRET_FILE = re.compile(
-    r"(^|/)(\.env(\.[\w-]+)?|\.npmrc|\.pypirc|\.netrc|credentials(\.json)?|secrets?\.(json|ya?ml|toml)|"
+    r"(^|/)(\.env(\.[\w-]+)*|\.npmrc|\.pypirc|\.netrc|credentials(\.json)?|secrets?\.(json|ya?ml|toml)|"
     r"id_(rsa|ed25519|ecdsa)|[\w-]+\.(pem|key|p12|pfx|keystore|jks))$",
     re.I,
 )
@@ -76,6 +76,7 @@ def reads_secret(part: str) -> bool:
 def dumps_env(part: str) -> bool:
     return bool(
         re.match(r"^(printenv|env|export|declare\s+-x|set)\s*($|\|)", part)
+        or re.match(r"^printenv\s+\w", part)  # one variable by name prints its value too
         or re.search(r"\|\s*(printenv|env)\b", part)
         or re.search(r"\becho\s+[\"']?\$\{?\w*(KEY|TOKEN|SECRET|PASSWORD|PASS|DSN|CREDENTIAL)\w*", part, re.I)
     )
