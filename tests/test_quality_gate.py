@@ -92,3 +92,14 @@ def test_tools_run_concurrently_in_stable_order(tmp_path):
     assert [t["name"] for t in out["tools"]] == ["prettier", "eslint", "tsc", "jscpd"]
     assert all(t["status"] == "pass" for t in out["tools"])
     assert elapsed < 2.5, f"took {elapsed:.2f}s; sequential would be ≥ 4s"
+
+
+def test_missing_base_branch_fails_instead_of_passing(tmp_path):
+    """A repo on `master` checked with the default --base main must not PASS with 0 files."""
+    root = setup(tmp_path, {"src/a.py": "def f():\n    print(1)\n"})
+    git(root, "add", "-A")
+    git(root, "-c", "user.email=a@b", "-c", "user.name=t", "commit", "-qm", "feat")
+    git(root, "branch", "-m", "main", "master")
+    r = subprocess.run([sys.executable, str(QG), "--no-tools"], cwd=root, capture_output=True, text=True)
+    assert r.returncode == 2 and "base 'main'" in r.stderr
+    assert run(root, "--base", "master")[0] == 1

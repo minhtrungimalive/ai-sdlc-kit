@@ -355,7 +355,8 @@ def main():
 def lint_features(root, feats, goals):
     all_ac, rows = {}, []
     for fid, fline in sorted(feats.items()):
-        if not re.search(r"deferred|out of scope|later", fline, re.I):
+        # deferred only when a table cell starts with the word, so "Collateral" or "Pay later" still get linted
+        if not re.search(r"\|\s*(deferred|out of scope|later)\b[^|]*\|", fline, re.I):
             acs, frows = check_feature(root, fid, goals)
             all_ac.update(acs)
             rows += frows

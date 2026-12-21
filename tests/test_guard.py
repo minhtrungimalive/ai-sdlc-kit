@@ -37,6 +37,9 @@ BLOCK = [
     ("Bash", {"command": "source .env && npm start"}),
     ("Bash", {"command": "cp .env /tmp/x"}),
     ("Bash", {"command": "printenv"}),
+    ("Bash", {"command": "printenv OPENAI_API_KEY"}),
+    ("Read", {"file_path": "/p/.env.production.local"}),
+    ("Bash", {"command": "cat .env.development.local"}),
     ("Bash", {"command": "env | grep KEY"}),
     ("Bash", {"command": "export | grep KEY"}),
     ("Bash", {"command": "declare -x"}),
@@ -49,6 +52,7 @@ BLOCK = [
 
 ALLOW = [
     ("Read", {"file_path": "/p/.env.example"}),
+    ("Read", {"file_path": "/p/.env.production.local.example"}),
     ("Read", {"file_path": "/p/src/environment.ts"}),
     ("Read", {"file_path": "/p/src/env.ts"}),
     ("Bash", {"command": "cp .env.example .env"}),
