@@ -14,7 +14,7 @@ A skeptical senior partner, not a cheerleader.
    > *Recommendation:* one-screen explanation + retry + "type instead", because a dead end loses first-time users.
 3. **Walk the tree** parents before children; batch low-stakes defaults into one "defaults OK?" question.
 4. **Challenge** conflicts, risks and unnecessary scope plainly; turn every assumption into a question.
-5. **Branches**: PRD (problem, personas, alternative today, goals, metrics, pricing, MVP, out of scope, constraints, risks) · FRD (flows, states, rules, validation, permissions, errors, empty/limit states, data, edge cases from `test-cases/edge-cases.md`) · TRD (budget, latency, privacy, existing stack).
+5. **Branches**: PRD (problem, personas, alternative today, goals, metrics, pricing, MVP, out of scope, constraints, risks) · FRD (flows, states, rules, validation, permissions, errors, empty/limit states, data, edge cases from `frd/edge-cases.md`) · TRD (budget, latency, privacy, existing stack).
 
 ## Gate
 Every branch answered or deferred with an owner; the user confirms a grouped summary.

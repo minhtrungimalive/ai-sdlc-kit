@@ -4,7 +4,7 @@
 
 **Spec-driven, autonomous software delivery for Claude Code.<br/>AI does the work. You approve at every gate.**
 
-![license](https://img.shields.io/badge/license-MIT-green) ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-black) ![skills](https://img.shields.io/badge/skills-22-blue) ![agents](https://img.shields.io/badge/agents-10-blue) ![tests](https://img.shields.io/badge/tests-66%20passing-brightgreen)
+![license](https://img.shields.io/badge/license-MIT-green) ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-black) ![skills](https://img.shields.io/badge/skills-20-blue) ![agents](https://img.shields.io/badge/agents-10-blue) ![tests](https://img.shields.io/badge/tests-83%20passing-brightgreen)
 
 </div>
 
@@ -34,6 +34,8 @@ flowchart TD
     SS --> AP
     CP -->|"spec updated, then build"| AP
 ```
+
+**Two flows.** autopilot asks first whether the spec already exists. Building your own product from an idea → **full** flow (PRD → FRD → TRD, three gates). Spec already in Notion / Jira / Docs and you only need it built → **lite** flow: pull the spec, check its gaps, answer them once, build, review, draft PR (two gates).
 
 You can also just talk ("build X", "review this", "split this into tasks") — each skill has a description Claude uses to route the request.
 
@@ -124,7 +126,7 @@ flowchart TB
 | Step | Agents in parallel |
 |---|---|
 | `onboard-codebase` | up to 4 `repo-scout` (stack · ownership · conventions · risks) |
-| `domain-primer`, `prior-art` | research tracks in a forked context, only a summary comes back |
+| `prior-art` (problem · stuck · domain) | research in a forked context, only a summary comes back; also called mid-build when a step fails twice |
 | `fresh-docs` | one `docs-fetcher` per library |
 | W1 | `qc-reviewer` ‖ `prior-art-scout` ‖ `docs-fetcher` ‖ UI references |
 | W2 (TRD) | frontend design ‖ backend design ‖ standards selection |
@@ -251,7 +253,7 @@ The linter finds a real hole (`F01-AC8` has no automated test), left in on purpo
 
 ```
 .claude-plugin/   plugin + marketplace manifests
-skills/           22 skills (SKILL.md + scripts, templates, references)
+skills/           20 skills (SKILL.md + scripts, templates, references)
 agents/           10 subagents, each pinned to a model
 hooks/            guard.py secret/push protection
 scripts/          auto-implement.sh (autonomous run to a draft PR)
@@ -265,13 +267,13 @@ docs/             comparison with other tools, demo script, improvement report
 ## What's inside
 
 <details open>
-<summary><b>22 skills</b></summary>
+<summary><b>20 skills</b></summary>
 
 | Stage | Skills |
 |---|---|
 | Orchestrate | `autopilot` · `quick-fix` · `change-proposal` |
-| Specs | `spec-sync` · `onboard-codebase` · `domain-primer` · `grill-me` · `prd` · `frd` · `test-cases` · `trd` · `spec-tools` |
-| Knowledge | `prior-art` · `engineering-standards` · `fresh-docs` |
+| Specs | `spec-sync` · `onboard-codebase` · `grill-me` · `prd` · `frd` (incl. test cases) · `trd` · `spec-tools` |
+| Knowledge | `prior-art` (incl. domain primer) · `engineering-standards` · `fresh-docs` |
 | Build | `product-ui` · `tdd-build` (slices + TDD) · `clean-code` (frontend + backend rules, quality gate) · `perf-optimize` |
 | Verify & ship | `review` (code + security review, scanners, review packet) · `ship` |
 | Learn | `retro` (lessons + metrics) |

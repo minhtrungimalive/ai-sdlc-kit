@@ -1,6 +1,6 @@
 ---
 name: onboard-codebase
-description: Bring an existing repository into the kit - map it, write a short CLAUDE.md and constitution, seed specs from what exists and baseline quality. Use when starting with a project that already has code, or when Claude keeps guessing project conventions.
+description: Bring an existing repo into the kit - map it, write a short CLAUDE.md and constitution, seed specs, baseline quality. Use for a project that already has code, or when Claude keeps guessing its conventions.
 ---
 
 # onboard-codebase

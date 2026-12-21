@@ -1,6 +1,6 @@
 ---
 name: trd
-description: Write the technical design - system TRD (stack, architecture, NFRs, constitution check) and per-feature TRD mapping every FR to files, data, APIs, standards and tests. Use after the FRD is approved, or when asked for a TRD, technical design or architecture.
+description: Write the technical design - system TRD (stack, architecture, NFRs) and per-feature TRD mapping every FR to files, data, APIs, standards and tests. Use after the FRD is approved, or for a TRD or architecture.
 ---
 
 # trd

@@ -3,23 +3,27 @@
 
 File: .ai-sdlc/state.json (commit it on the feature branch; it is small and human-readable).
 
-  start F01 --size M [--mode interactive|autonomous]   begin a run; budget comes from the size
+  start F01 --size M [--mode interactive|autonomous] [--flow full|lite]
+                                                        begin a run; budget from size; lite = spec exists, build it
   phase <name> <pending|running|done|skipped|blocked> [--note TEXT]
   decide "<question>" [--answer TEXT]                   record a decision waiting for (or given by) the human
   cost --tokens N [--minutes M]                         add usage (from /cost); warns when over budget
   show                                                  print the state
   next                                                  print the next phase to run (for resuming)
+  times                                                 phase durations, wall clock, time saved by parallel waves
 """
 
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 
 STATE = Path(".ai-sdlc/state.json")
 PHASES = [
     "spec-sync",
+    "gap-check",
     "domain-primer",
     "prd",
     "frd",
@@ -36,14 +40,17 @@ SIZE_PHASES = {
     "XS": ["tdd-build", "review", "ship"],
     "S": ["frd", "test-cases", "tdd-build", "review", "ship"],
     "M": ["frd", "test-cases", "trd", "tdd-build", "perf-optimize", "review", "ship", "retro"],
-    "L": PHASES,
+    "L": [p for p in PHASES if p != "gap-check"],
 }
+# lite: the spec already exists upstream; pull it, check its gaps, build (same phases for every size)
+LITE_PHASES = ["spec-sync", "gap-check", "tdd-build", "review", "ship"]
 # default token budgets per run (override in .ai-sdlc/config.json {"budgets": {"M": 600000}})
 BUDGETS = {"XS": 60_000, "S": 200_000, "M": 800_000, "L": 2_500_000}
 
 
 def now():
-    return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+    fixed = os.environ.get("RUN_STATE_NOW")  # tests only
+    return fixed or dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
 
 def load():
@@ -69,8 +76,9 @@ def cmd_start(a):
         "feature": a.feature,
         "size": a.size,
         "mode": a.mode,
+        "flow": a.flow,
         "started_at": now(),
-        "phases": {p: "pending" for p in SIZE_PHASES[a.size]},
+        "phases": {p: "pending" for p in (LITE_PHASES if a.flow == "lite" else SIZE_PHASES[a.size])},
         "notes": {},
         "decisions": [],
         "usage": {"tokens": 0, "minutes": 0},
@@ -86,10 +94,17 @@ def cmd_phase(a):
     if a.name not in s["phases"]:
         s["phases"][a.name] = "pending"  # allow adding a phase mid-run (e.g. size upgraded)
     s["phases"][a.name] = a.status
+    times = s.setdefault("times", {}).setdefault(a.name, {})
+    if a.status == "running":
+        times["started"] = now()
+    elif a.status in ("done", "skipped") and "started" in times:
+        times["ended"] = now()
     if a.note:
         s["notes"][a.name] = a.note
     save(s)
     print(f"{a.name}: {a.status}")
+    if a.status == "done" and "started" not in times:
+        print(f"warning: {a.name} was never marked running, so it is not timed; mark a phase running when it starts")
 
 
 def cmd_decide(a):
@@ -133,7 +148,8 @@ ICONS = {"done": "✅", "skipped": "⏭", "blocked": "⛔", "running": "▶"}
 
 def cmd_show(a):
     s = load()
-    print(f"{s['feature']} · size {s['size']} · {s['mode']} · tokens {s['usage']['tokens']:,}/{s['budget_tokens']:,}")
+    tokens = f"{s['usage']['tokens']:,}/{s['budget_tokens']:,}"
+    print(f"{s['feature']} · size {s['size']} · flow {s.get('flow', 'full')} · {s['mode']} · tokens {tokens}")
     for p, st in s["phases"].items():
         note = f" — {s['notes'][p]}" if p in s["notes"] else ""
         print(f"  {ICONS.get(st, '·')} {p}: {st}{note}")
@@ -146,6 +162,37 @@ def cmd_next(a):
     print(next_phase(load()))
 
 
+def fmt(seconds):
+    m, sec = divmod(int(seconds), 60)
+    return f"{m // 60}h {m % 60}m {sec}s" if m >= 60 else f"{m}m {sec}s"
+
+
+def timed_spans(s):
+    """(name, start, end) for each phase with both stamps; prints each, then the done phases that have none."""
+    spans = []
+    for name, t in s.get("times", {}).items():
+        if "started" in t and "ended" in t:
+            start, end = dt.datetime.fromisoformat(t["started"]), dt.datetime.fromisoformat(t["ended"])
+            spans.append((name, start, end))
+            print(f"  {name}: {fmt((end - start).total_seconds())}")
+    timed = {name for name, _, _ in spans}
+    for name in (p for p, st in s["phases"].items() if st == "done" and p not in timed):
+        print(f"  {name}: not timed (never marked running)")
+    return spans
+
+
+def cmd_times(a):
+    spans = timed_spans(load())
+    if not spans:
+        print("no timed phases yet: mark phases `running` then `done`")
+        return 0
+    wall = (max(e for _, _, e in spans) - min(s for _, s, _ in spans)).total_seconds()
+    total = sum((e - s).total_seconds() for _, s, e in spans)
+    saved = fmt(max(total - wall, 0))
+    print(f"wall clock: {fmt(wall)} · sum of phases: {fmt(total)} · saved by parallel waves: {saved}")
+    return 0
+
+
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -153,6 +200,7 @@ def parse_args():
     st.add_argument("feature")
     st.add_argument("--size", choices=list(SIZE_PHASES), required=True)
     st.add_argument("--mode", choices=["interactive", "autonomous"], default="interactive")
+    st.add_argument("--flow", choices=["full", "lite"], default="full")
     ph = sub.add_parser("phase")
     ph.add_argument("name")
     ph.add_argument("status", choices=["pending", "running", "done", "skipped", "blocked"])
@@ -165,6 +213,7 @@ def parse_args():
     co.add_argument("--minutes", type=int, default=0)
     sub.add_parser("show")
     sub.add_parser("next")
+    sub.add_parser("times")
     return ap.parse_args()
 
 
@@ -177,6 +226,7 @@ def main():
         "cost": cmd_cost,
         "show": cmd_show,
         "next": cmd_next,
+        "times": cmd_times,
     }
     return handlers[a.cmd](a) or 0
 

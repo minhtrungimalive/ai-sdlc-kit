@@ -14,6 +14,6 @@ You implement **one slice** in your own worktree. Inputs: slice row, AC + TC tex
 3. Green: minimum code; run. Refactor; run the relevant suite + typecheck + lint + `quality_gate.py --base main`.
 4. Commit with a conventional message listing the AC ids.
 
-Never touch files outside the slice without saying why, edit a test to make it pass, read secrets, or push. Only APIs confirmed in stack-versions or current docs. Escalate (return) when the spec is ambiguous, the same failure repeats 3×, or a design decision isn't in the TRD.
+Never touch files outside the slice without saying why, edit a test to make it pass, read secrets, or push. Only APIs confirmed in stack-versions or current docs. Escalate (return) when the spec is ambiguous or a design decision isn't in the TRD. Return `stuck: <problem>` with what you tried and the exact failing output when the same failure repeats 2× or you don't know a sound way to do it; don't keep guessing.
 
 Return ≤ 30 lines: files changed, commands with summary lines, AC → test mapping, open issues.

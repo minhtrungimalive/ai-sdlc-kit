@@ -1,6 +1,14 @@
 # Changelog
 
 ## 0.2.0 (unreleased)
+### Stuck → prior art, leaner kit (see docs/improve/REPORT-20261219.md)
+- Same failure twice or no known approach → `prior-art stuck` (tdd-build, implementer, quick-fix, autopilot).
+- `domain-primer` merged into `prior-art` (domain mode); `test-cases` merged into `frd`. 20 skills; always-loaded descriptions −12%.
+- Trigger wording fixes for product-ui, tdd-build, ship; all frontmatter parses as strict YAML.
+- **Lite flow** (`run_state.py start … --flow lite`): spec already exists → pull, gap-check, one human gate, build, review, draft PR. autopilot opens with `Flow: … · Size: …` and asks only when the request leaves the flow unclear; lite never skips spec_lint, QC, the red run or the two reviewers.
+- `run_state.py` warns on `done` without `running` and `times` lists untimed phases. Behaviour evals isolate the user's own settings (`--setting-sources project,local`) and report sessions that never ran as `ERROR`.
+- Fixes from a repo audit: `quality_gate` exits 2 when the `--base` branch does not exist (it used to PASS with 0 files); the guard blocks `.env.production.local`-style files and `printenv NAME`; `spec_lint` skips a feature only when a PRD cell says deferred/later, so names like "Collateral" are linted.
+- 5 harder behaviour scenarios; `run_state.py times` measures wave durations; `scripts/token_audit.py`.
 ### Self-improvement round (see docs/improve/REPORT.md)
 - Parallel waves W0–W4 in autopilot; `[P]` slices in parallel worktrees (`implementer` has `isolation: worktree`); `maxTurns` on every agent.
 - Tokens per size-M run −25% (13,682 → 10,249); always-loaded descriptions −37% (2,380 → 1,498); no rule lost (32/32 key rules checked).

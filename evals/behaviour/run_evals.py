@@ -38,6 +38,12 @@ def build_command(prompt, model):
         model,
         "--permission-mode",
         "acceptEdits",
+        # the user's own CLAUDE.md and plugins (reply language, other skills) would skew the run and the regexes
+        "--setting-sources",
+        "project,local",
+        # skills read their templates from the plugin folder, outside the copied project
+        "--allowedTools",
+        f"Read(/{REPO}/**)",
     ]
 
 
@@ -87,6 +93,15 @@ def run_claude(cmd, cwd, timeout):
         return {"is_error": True, "result": proc.stdout, "error": proc.stderr[-500:]}
 
 
+def run_error(payload):
+    """A session that never ran (not logged in, API error) must not be scored as a behaviour failure."""
+    if payload.get("error"):
+        return payload["error"]
+    if payload.get("is_error"):
+        return (payload.get("result") or "is_error").strip()[:80]
+    return None
+
+
 def apply_check(check, text):
     auto = check.get("auto")
     if not isinstance(auto, dict):
@@ -132,7 +147,7 @@ def run_scenario(scenario, args):
         "manual": manual,
         "cost_usd": payload.get("total_cost_usd", payload.get("cost_usd", 0)) or 0,
         "seconds": round(time.time() - started, 1),
-        "error": payload.get("error"),
+        "error": run_error(payload),
     }
 
 
@@ -150,7 +165,7 @@ def rescore_scenario(scenario, args):
         "manual": manual,
         "cost_usd": payload.get("total_cost_usd", 0) or 0,
         "seconds": 0,
-        "error": payload.get("error"),
+        "error": run_error(payload),
     }
 
 
@@ -159,7 +174,7 @@ def print_table(rows):
     for r in rows:
         print(
             f"{r['id']:26} {r['passed']}/{r['total']:<4} {r['manual']:>7} {r['cost_usd']:>9.4f}  "
-            f"{','.join(r['failed_checks']) or r['error'] or '-'}"
+            f"{'ERROR ' + r['error'] if r['error'] else ','.join(r['failed_checks']) or '-'}"
         )
     print(f"total cost_usd: {sum(r['cost_usd'] for r in rows):.4f}")
 

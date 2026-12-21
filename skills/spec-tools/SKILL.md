@@ -19,7 +19,7 @@ Scripts check the spec: same answer every time, near-zero tokens.
 2. **Lint before every gate**
    ```bash
    python3 <this skill>/spec_lint.py --root docs/specs --matrix
-   python3 <this skill>/spec_lint.py --root docs/specs --tests src tests --strict-tests --matrix   # once code exists
+   python3 <this skill>/spec_lint.py --root docs/specs --tests src tests --strict-tests --strict-features --matrix   # once code exists
    ```
    What it checks and the writing conventions: `references/conventions.md`.
 

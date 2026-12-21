@@ -9,7 +9,7 @@ The author never grades its own work.
 
 ## Steps
 1. **Wave W4, all in one message** (each returns ≤ 40 lines; never pass your own explanation of the code):
-   - `repo-scout` (haiku): tests, typecheck, lint, `quality_gate.py --base main`, `spec_lint.py --tests … --strict-tests`, `perf_check.py` if NFRs. Real output; missing tools = *not verified*.
+   - `repo-scout` (haiku): tests, typecheck, lint, `quality_gate.py --base main`, `spec_lint.py --tests … --strict-tests --strict-features`, `perf_check.py` if NFRs. Real output; missing tools = *not verified*.
    - `code-reviewer` (opus): spec folder + diff range + cited STD ids → conformance, correctness, tests, maintainability.
    - `security-reviewer` (opus): same inputs; runs the scanners in `references/security.md` itself → authz, injection, secrets, business-rule abuse.
    - `python3 <this skill>/plan_vs_diff.py docs/specs/features/Fxx-<slug>/trd.md main` → unplanned files, untouched planned files.
