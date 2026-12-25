@@ -46,6 +46,7 @@ BLOCK = [
     ("Bash", {"command": "echo $OPENAI_API_KEY"}),
     ("Bash", {"command": "git push origin main"}),
     ("Bash", {"command": "git push origin HEAD:main"}),
+    ("Bash", {"command": "git -c core.x=y push origin main"}),
     ("Bash", {"command": "git push --force origin feat/x"}),
     ("Bash", {"command": "git push origin +feat/x"}),
 ]
@@ -59,6 +60,7 @@ ALLOW = [
     ("Bash", {"command": "npm test && git status"}),
     ("Bash", {"command": "ls src/environment && npm run build"}),
     ("Bash", {"command": "git push -u origin feat/quota"}),
+    ("Bash", {"command": "git -c core.x=y push -u origin feat/quota"}),
     ("Bash", {"command": "python3 scripts/check.py --env staging"}),
     ("Grep", {"pattern": "process.env", "path": "src"}),
 ]

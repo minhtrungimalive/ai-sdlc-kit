@@ -165,12 +165,7 @@ def save_result(label, scenario_id, payload):
     (out_dir / f"{scenario_id}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def run_scenario(scenario, args):
-    work = prepare_workdir(scenario)
-    started = time.time()
-    payload = run_claude(build_command(scenario["prompt"], args.model), work, args.timeout)
-    payload["workdir"] = str(work)
-    save_result(args.label, scenario["id"], payload)
+def row(scenario, payload, seconds):
     checks, manual = score(scenario, payload)
     return {
         "id": scenario["id"],
@@ -179,9 +174,18 @@ def run_scenario(scenario, args):
         "failed_checks": [k for k, v in checks.items() if not v],
         "manual": manual,
         "cost_usd": payload.get("total_cost_usd", payload.get("cost_usd", 0)) or 0,
-        "seconds": round(time.time() - started, 1),
+        "seconds": seconds,
         "error": run_error(payload),
     }
+
+
+def run_scenario(scenario, args):
+    work = prepare_workdir(scenario)
+    started = time.time()
+    payload = run_claude(build_command(scenario["prompt"], args.model), work, args.timeout)
+    payload["workdir"] = str(work)
+    save_result(args.label, scenario["id"], payload)
+    return row(scenario, payload, round(time.time() - started, 1))
 
 
 def rescore_scenario(scenario, args):
@@ -189,17 +193,7 @@ def rescore_scenario(scenario, args):
     payload = (
         json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"result": "", "error": "no saved result"}
     )
-    checks, manual = score(scenario, payload)
-    return {
-        "id": scenario["id"],
-        "passed": sum(checks.values()),
-        "total": len(checks),
-        "failed_checks": [k for k, v in checks.items() if not v],
-        "manual": manual,
-        "cost_usd": payload.get("total_cost_usd", 0) or 0,
-        "seconds": 0,
-        "error": run_error(payload),
-    }
+    return row(scenario, payload, 0)
 
 
 def print_table(rows):
@@ -210,6 +204,17 @@ def print_table(rows):
             f"{'ERROR ' + r['error'] if r['error'] else ','.join(r['failed_checks']) or '-'}"
         )
     print(f"total cost_usd: {sum(r['cost_usd'] for r in rows):.4f}")
+
+
+def write_summary(label, model, rows, rescore):
+    """Merge by scenario id, so `--only x` updates one row and keeps the rest; a rescore keeps the run's model."""
+    path = HERE / "results" / label / "summary.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    merged = {r["id"]: r for r in old.get("rows", [])} | {r["id"]: r for r in rows}
+    model = old.get("model", model) if rescore else model
+    path.write_text(json.dumps({"label": label, "model": model, "rows": list(merged.values())}, indent=2), "utf-8")
+    return path
 
 
 def parse_args():
@@ -235,10 +240,7 @@ def main():
     runner = rescore_scenario if args.rescore else run_scenario
     rows = [runner(s, args) for s in scenarios]
     print_table(rows)
-    summary = HERE / "results" / args.label / "summary.json"
-    summary.parent.mkdir(parents=True, exist_ok=True)
-    summary.write_text(json.dumps({"label": args.label, "model": args.model, "rows": rows}, indent=2), encoding="utf-8")
-    print(f"summary: {summary}")
+    print(f"summary: {write_summary(args.label, args.model, rows, args.rescore)}")
     return 0
 
 

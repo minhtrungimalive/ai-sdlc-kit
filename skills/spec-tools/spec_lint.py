@@ -21,7 +21,10 @@ import re
 import sys
 from pathlib import Path
 
-PLACEHOLDER = re.compile(r"\bTBD\b|\bTODO\b|\?\?\?|\blorem\b|<[a-z][a-z /_-]*>", re.I)
+PLACEHOLDER = re.compile(r"\bTBD\b|\bTODO\b|\?\?\?|\blorem\b", re.I)
+# <fill me in>, but not <br> and not types inside code spans such as `Promise<void>`
+ANGLE = re.compile(r"<(?!br\s*/?>)[a-z][a-z /_-]*>", re.I)
+CODE_SPAN = re.compile(r"`[^`]*`")
 DEF_RE = re.compile(r"^\s*(?:-\s*\*\*(?P<a>[A-Z0-9-]+)\*\*|\|\s*\**(?P<b>[A-Z0-9-]+)\**\s*\|)")
 STATUS_RE = re.compile(r"^status:\s*(\w+)", re.I | re.M)
 
@@ -79,6 +82,10 @@ def status(text):
     return m.group(1).lower() if m else "draft"
 
 
+def has_placeholder(line):
+    return bool(PLACEHOLDER.search(line) or ANGLE.search(CODE_SPAN.sub("", line)))
+
+
 def check_common(path, text):
     st = status(text)
     oq = section(text, "Open questions")
@@ -87,7 +94,7 @@ def check_common(path, text):
     for line in body.splitlines():
         if line.lstrip().startswith(">"):
             continue  # template guidance quotes are allowed
-        if PLACEHOLDER.search(line):
+        if has_placeholder(line):
             err(path, f"placeholder left in text: {line.strip()[:80]}")
             break
     if st == "approved" and open_items:
