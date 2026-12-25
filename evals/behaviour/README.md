@@ -31,6 +31,13 @@ so a full run is a few USD. Use `--only` while iterating.
 
 ## Checks
 
-Each check is `auto` (regex or count_max on the final `result` text) or `manual`. Auto checks are heuristics on text only:
-read the saved JSON for borderline cases. Manual checks (for example "failing run happens before any implementation edit",
-"PRD.md unchanged") need a human to read the transcript or inspect the `workdir` stored in each result JSON.
+Each check is `auto` or `manual`. Prefer checks on what the run did over checks on how the answer reads:
+
+| type | scores | example |
+|---|---|---|
+| `subagent_used` | every agent in `agents` ran (`subagent_stats` in the result JSON) | `{"type": "subagent_used", "agents": ["code-reviewer", "security-reviewer"]}` |
+| `file_changed` | a path matching the glob was created, edited or deleted in the `workdir` (vs the example plus the scenario setup) | `{"type": "file_changed", "path": "docs/specs/PRD.md", "expect": false}` |
+| `regex` / `count_max` | the final `result` text; for what only the answer shows (a size, a question, a flagged contradiction) | |
+
+`file_changed` needs the run's `workdir` (a temp dir): once it is deleted, `--rescore` counts that check as manual.
+Manual checks (for example "failing run happens before any implementation edit") need a human to read the transcript.
