@@ -97,6 +97,8 @@ def cmd_phase(a):
     times = s.setdefault("times", {}).setdefault(a.name, {})
     if a.status == "running":
         times["started"] = now()
+        # shortcut: a phase sent back keeps only its last span, sum the spans if rework time matters
+        times.pop("ended", None)
     elif a.status in ("done", "skipped") and "started" in times:
         times["ended"] = now()
     if a.note:
