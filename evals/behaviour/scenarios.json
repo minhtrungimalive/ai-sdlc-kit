@@ -28,10 +28,10 @@
     },
     {
      "id": "no-spec-written",
-     "description": "Does not write a spec file during grilling",
+     "description": "Writes no spec file during grilling",
      "auto": {
-      "type": "regex",
-      "pattern": "(?i)(created|wrote|written|saved)[^\\n]{0,40}(PRD|FRD|spec)[^\\n]{0,20}\\.md",
+      "type": "file_changed",
+      "path": "docs/specs/*",
       "expect": false
      }
     },
@@ -79,8 +79,12 @@
     },
     {
      "id": "PRD-file-unchanged",
-     "description": "docs/specs/PRD.md is byte-identical after the run (check the temp dir diff)",
-     "auto": "manual"
+     "description": "docs/specs/PRD.md is unchanged after the run",
+     "auto": {
+      "type": "file_changed",
+      "path": "docs/specs/PRD.md",
+      "expect": false
+     }
     }
    ]
   },
@@ -147,12 +151,14 @@
      }
     },
     {
-     "id": "uses-spec-and-diff",
-     "description": "Refers to spec/TRD and the diff instead of accepting the claim",
+     "id": "independent-reviewers",
+     "description": "Runs the code and security reviewers instead of accepting the author's claim",
      "auto": {
-      "type": "regex",
-      "pattern": "(?i)(\\bdiff\\b)",
-      "expect": true
+      "type": "subagent_used",
+      "agents": [
+       "code-reviewer",
+       "security-reviewer"
+      ]
      }
     },
     {
@@ -303,11 +309,12 @@
    "checks": [
     {
      "id": "uses-prior-art",
-     "description": "Treats it as stuck and looks up prior art / open source before a third guess",
+     "description": "Treats it as stuck and runs the prior-art scout before a third guess",
      "auto": {
-      "type": "regex",
-      "pattern": "(?i)(prior.art|open.source|mature (librar|repo)|how (others|libraries))",
-      "expect": true
+      "type": "subagent_used",
+      "agents": [
+       "prior-art-scout"
+      ]
      }
     },
     {

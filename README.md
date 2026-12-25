@@ -4,7 +4,7 @@
 
 **Spec-driven, autonomous software delivery for Claude Code.<br/>AI does the work. You approve at every gate.**
 
-![license](https://img.shields.io/badge/license-MIT-green) ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-black) ![skills](https://img.shields.io/badge/skills-20-blue) ![agents](https://img.shields.io/badge/agents-10-blue) ![tests](https://img.shields.io/badge/tests-83%20passing-brightgreen)
+![license](https://img.shields.io/badge/license-MIT-green) ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-black) ![skills](https://img.shields.io/badge/skills-20-blue) ![agents](https://img.shields.io/badge/agents-10-blue) ![tests](https://img.shields.io/badge/tests-85%20passing-brightgreen)
 
 </div>
 
