@@ -6,6 +6,7 @@ Always exits 0: this is a report, not a gate. Each run is a full headless sessio
 """
 
 import argparse
+import fnmatch
 import json
 import re
 import shutil
@@ -102,23 +103,55 @@ def run_error(payload):
     return None
 
 
-def apply_check(check, text):
+def tree(root):
+    root = Path(root)
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in root.rglob("*")
+        if p.is_file() and ".git" not in p.relative_to(root).parts
+    }
+
+
+def changed_files(scenario, workdir):
+    """Paths created, edited or deleted during the run: the workdir against the example plus the scenario's setup."""
+    before = tree(EXAMPLE)
+    setup = scenario.get("setup", {})
+    for name, content in {**setup.get("files", {}), **(setup.get("git_change") or {})}.items():
+        before[name] = content.encode("utf-8")
+    after = tree(workdir)
+    return {k for k in before.keys() | after.keys() if before.get(k) != after.get(k)}
+
+
+def subagents_used(payload):
+    by_type = (payload.get("subagent_stats") or {}).get("by_type") or {}
+    return {name.split(":")[-1] for name, count in by_type.items() if count}
+
+
+def apply_check(check, scenario, payload):
+    """True/False for an auto check, None for a manual one or when the evidence is gone (workdir deleted)."""
     auto = check.get("auto")
     if not isinstance(auto, dict):
         return None
-    if auto["type"] == "regex":
-        found = re.search(auto["pattern"], text) is not None
-        return found == auto["expect"]
-    if auto["type"] == "count_max":
+    text = payload.get("result") or ""
+    kind = auto["type"]
+    if kind == "regex":
+        return (re.search(auto["pattern"], text) is not None) == auto["expect"]
+    if kind == "count_max":
         return len(re.findall(auto["pattern"], text)) <= auto["max"]
+    if kind == "subagent_used":
+        return set(auto["agents"]) <= subagents_used(payload)
+    workdir = payload.get("workdir")
+    if kind == "file_changed" and workdir and Path(workdir).is_dir():
+        hit = any(fnmatch.fnmatch(path, auto["path"]) for path in changed_files(scenario, workdir))
+        return hit == auto["expect"]
     return None
 
 
-def score(scenario, text):
+def score(scenario, payload):
     results = {}
     manual = 0
     for check in scenario["checks"]:
-        outcome = apply_check(check, text)
+        outcome = apply_check(check, scenario, payload)
         if outcome is None:
             manual += 1
         else:
@@ -138,7 +171,7 @@ def run_scenario(scenario, args):
     payload = run_claude(build_command(scenario["prompt"], args.model), work, args.timeout)
     payload["workdir"] = str(work)
     save_result(args.label, scenario["id"], payload)
-    checks, manual = score(scenario, payload.get("result") or "")
+    checks, manual = score(scenario, payload)
     return {
         "id": scenario["id"],
         "passed": sum(checks.values()),
@@ -156,7 +189,7 @@ def rescore_scenario(scenario, args):
     payload = (
         json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"result": "", "error": "no saved result"}
     )
-    checks, manual = score(scenario, payload.get("result") or "")
+    checks, manual = score(scenario, payload)
     return {
         "id": scenario["id"],
         "passed": sum(checks.values()),
