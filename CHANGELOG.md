@@ -11,6 +11,8 @@
 - Behaviour evals score actions, not only wording: `subagent_used` (which subagents ran) and `file_changed` (what the run wrote); four scenarios moved to them.
 - Remaining audit fixes: `plan_vs_diff` keeps the dot of `.github/…`; `spec_lint` no longer reads `Promise<void>` in a code span or `<br>` as a placeholder; `spec_sync` reports `local-edited` even when upstream moved too; `spec_index` rebuilds an index older than the specs; eval `summary.json` merges by scenario on `--only` and keeps the run's model on `--rescore`; a phase sent back to `running` no longer shows negative time; the guard catches `git -c k=v push … main`.
 - 5 harder behaviour scenarios; `run_state.py times` measures wave durations; `scripts/token_audit.py`.
+- Lean pass: `run_state` phases name only existing skills (`domain-primer` → `prior-art`, `test-cases` is part of `frd`); `plan_vs_diff` exits 2 when the base branch does not exist (it used to report 0 unplanned files); autopilot no longer offers `auto-implement.sh` for lite, which always stopped at the missing TRD.
+- Removed, unused by any skill: `run_state start --mode`, `run_state cost --minutes`, `spec_sync status`, `spec_sync check --json`; two finished working papers in `docs/`; rules repeated between files read together.
 ### Self-improvement round (see docs/improve/REPORT.md)
 - Parallel waves W0–W4 in autopilot; `[P]` slices in parallel worktrees (`implementer` has `isolation: worktree`); `maxTurns` on every agent.
 - Tokens per size-M run −25% (13,682 → 10,249); always-loaded descriptions −37% (2,380 → 1,498); no rule lost (32/32 key rules checked).

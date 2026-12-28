@@ -3,11 +3,10 @@
 
 File: .ai-sdlc/state.json (commit it on the feature branch; it is small and human-readable).
 
-  start F01 --size M [--mode interactive|autonomous] [--flow full|lite]
-                                                        begin a run; budget from size; lite = spec exists, build it
+  start F01 --size M [--flow full|lite]                 begin a run; budget from size; lite = spec exists, build it
   phase <name> <pending|running|done|skipped|blocked> [--note TEXT]
   decide "<question>" [--answer TEXT]                   record a decision waiting for (or given by) the human
-  cost --tokens N [--minutes M]                         add usage (from /cost); warns when over budget
+  cost --tokens N                                       add usage (from /cost); warns when over budget
   show                                                  print the state
   next                                                  print the next phase to run (for resuming)
   times                                                 phase durations, wall clock, time saved by parallel waves
@@ -24,10 +23,9 @@ STATE = Path(".ai-sdlc/state.json")
 PHASES = [
     "spec-sync",
     "gap-check",
-    "domain-primer",
+    "prior-art",
     "prd",
     "frd",
-    "test-cases",
     "trd",
     "product-ui",
     "tdd-build",
@@ -38,8 +36,8 @@ PHASES = [
 ]
 SIZE_PHASES = {
     "XS": ["tdd-build", "review", "ship"],
-    "S": ["frd", "test-cases", "tdd-build", "review", "ship"],
-    "M": ["frd", "test-cases", "trd", "tdd-build", "perf-optimize", "review", "ship", "retro"],
+    "S": ["frd", "tdd-build", "review", "ship"],
+    "M": ["frd", "trd", "tdd-build", "perf-optimize", "review", "ship", "retro"],
     "L": [p for p in PHASES if p != "gap-check"],
 }
 # lite: the spec already exists upstream; pull it, check its gaps, build (same phases for every size)
@@ -75,13 +73,12 @@ def cmd_start(a):
     s = {
         "feature": a.feature,
         "size": a.size,
-        "mode": a.mode,
         "flow": a.flow,
         "started_at": now(),
         "phases": {p: "pending" for p in (LITE_PHASES if a.flow == "lite" else SIZE_PHASES[a.size])},
         "notes": {},
         "decisions": [],
-        "usage": {"tokens": 0, "minutes": 0},
+        "usage": {"tokens": 0},
         "budget_tokens": budget_for(a.size),
     }
     save(s)
@@ -124,7 +121,6 @@ def cmd_decide(a):
 def cmd_cost(a):
     s = load()
     s["usage"]["tokens"] += a.tokens
-    s["usage"]["minutes"] += a.minutes
     save(s)
     used, budget = s["usage"]["tokens"], s["budget_tokens"]
     print(f"usage {used:,}/{budget:,} tokens ({used / budget:.0%})")
@@ -151,7 +147,7 @@ ICONS = {"done": "✅", "skipped": "⏭", "blocked": "⛔", "running": "▶"}
 def cmd_show(a):
     s = load()
     tokens = f"{s['usage']['tokens']:,}/{s['budget_tokens']:,}"
-    print(f"{s['feature']} · size {s['size']} · flow {s.get('flow', 'full')} · {s['mode']} · tokens {tokens}")
+    print(f"{s['feature']} · size {s['size']} · flow {s.get('flow', 'full')} · tokens {tokens}")
     for p, st in s["phases"].items():
         note = f" — {s['notes'][p]}" if p in s["notes"] else ""
         print(f"  {ICONS.get(st, '·')} {p}: {st}{note}")
@@ -201,7 +197,6 @@ def parse_args():
     st = sub.add_parser("start")
     st.add_argument("feature")
     st.add_argument("--size", choices=list(SIZE_PHASES), required=True)
-    st.add_argument("--mode", choices=["interactive", "autonomous"], default="interactive")
     st.add_argument("--flow", choices=["full", "lite"], default="full")
     ph = sub.add_parser("phase")
     ph.add_argument("name")
@@ -212,7 +207,6 @@ def parse_args():
     de.add_argument("--answer")
     co = sub.add_parser("cost")
     co.add_argument("--tokens", type=int, default=0)
-    co.add_argument("--minutes", type=int, default=0)
     sub.add_parser("show")
     sub.add_parser("next")
     sub.add_parser("times")

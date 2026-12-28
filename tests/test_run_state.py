@@ -13,13 +13,13 @@ def test_resume_flow(tmp_path):
     code, out = rs(tmp_path, "start", "F01", "--size", "S")
     assert code == 0 and "frd" in out and "trd" not in out.split("phases:")[1].split("·")[0]
     rs(tmp_path, "phase", "frd", "done")
-    assert "next: test-cases" in rs(tmp_path, "next")[1]
+    assert "next: tdd-build" in rs(tmp_path, "next")[1]
     rs(tmp_path, "decide", "Weekend limit 5 or 3?")
     assert "waiting for the human" in rs(tmp_path, "next")[1]
     rs(tmp_path, "decide", "Weekend limit 5 or 3?", "--answer", "5")
-    assert "next: test-cases" in rs(tmp_path, "next")[1]
-    rs(tmp_path, "phase", "test-cases", "blocked", "--note", "QC finding on AC3")
-    assert "blocked: test-cases (QC finding on AC3)" in rs(tmp_path, "next")[1]
+    assert "next: tdd-build" in rs(tmp_path, "next")[1]
+    rs(tmp_path, "phase", "tdd-build", "blocked", "--note", "AC3 is ambiguous")
+    assert "blocked: tdd-build (AC3 is ambiguous)" in rs(tmp_path, "next")[1]
 
 
 def test_budget_warning(tmp_path):
@@ -32,6 +32,16 @@ def test_budget_warning(tmp_path):
     assert code == 1 and "OVER BUDGET" in out
 
 
+def test_every_phase_names_a_skill(tmp_path):
+    """`next: <phase>` tells the agent what to run, so a merged or renamed skill must not linger here."""
+    phases = set()
+    for args in (["--size", "L"], ["--size", "M"], ["--size", "M", "--flow", "lite"]):
+        rs(tmp_path, "start", "F01", *args)
+        phases |= set(json.loads((tmp_path / ".ai-sdlc/state.json").read_text())["phases"])
+    skills = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
+    assert phases - skills == {"gap-check"}  # a step of autopilot itself (lite flow)
+
+
 def test_no_run(tmp_path):
     code, out = rs(tmp_path, "next")
     assert code == 1 and "no run in progress" in out
@@ -42,25 +52,25 @@ def test_phase_times_measure_waves(tmp_path, monkeypatch):
     for stamp, name, status in [
         ("2026-12-19T08:00:00+00:00", "frd", "running"),
         ("2026-12-19T08:10:00+00:00", "frd", "done"),
-        ("2026-12-19T08:10:00+00:00", "test-cases", "running"),
-        ("2026-12-19T08:25:30+00:00", "test-cases", "done"),
+        ("2026-12-19T08:10:00+00:00", "tdd-build", "running"),
+        ("2026-12-19T08:25:30+00:00", "tdd-build", "done"),
     ]:
         monkeypatch.setenv("RUN_STATE_NOW", stamp)
         rs(tmp_path, "phase", name, status)
     code, out = rs(tmp_path, "times")
     assert code == 0
     assert "frd: 10m 0s" in out
-    assert "test-cases: 15m 30s" in out
+    assert "tdd-build: 15m 30s" in out
     assert "wall clock: 25m 30s" in out
 
 
 def test_overlapping_phases_show_parallel_saving(tmp_path, monkeypatch):
     rs(tmp_path, "start", "F04", "--size", "M")
     for stamp, name, status in [
-        ("2026-12-19T09:00:00+00:00", "test-cases", "running"),
+        ("2026-12-19T09:00:00+00:00", "tdd-build", "running"),
         ("2026-12-19T09:00:00+00:00", "trd", "running"),
         ("2026-12-19T09:20:00+00:00", "trd", "done"),
-        ("2026-12-19T09:30:00+00:00", "test-cases", "done"),
+        ("2026-12-19T09:30:00+00:00", "tdd-build", "done"),
     ]:
         monkeypatch.setenv("RUN_STATE_NOW", stamp)
         rs(tmp_path, "phase", name, status)

@@ -1,16 +1,12 @@
 # Frontend rules
 
-Read when writing UI code. Framework idioms: `vue.md` or `react.md` in this folder.
 ## Before writing code
 1. `fresh-docs` → `docs/stack-versions.md` exists and matches the lockfile.
 2. Look at 2–3 existing components and follow their conventions (naming, folder, styling, tests). Existing project conventions beat generic advice.
 3. The UI follows the design system from `product-ui` (tokens + component library). No ad-hoc colours, sizes or spacing.
 
 ## Framework idioms
-Read only the file for your framework in this folder:
-- `vue.md`: Vue 3 + TypeScript
-- `react.md`: React + TypeScript
-For others, derive the same kind of rules from official docs via `fresh-docs` and save them to `docs/stack-versions.md`.
+Read only `vue.md` or `react.md` in this folder. For others, derive the same kind of rules from official docs via `fresh-docs` and save them to `docs/stack-versions.md`.
 
 ## Always
 - **Feature folders**: `src/features/<feature>/` with components, composables/hooks, api client, tests. Shared UI in `src/components/ui/`.

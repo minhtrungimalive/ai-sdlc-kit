@@ -16,7 +16,7 @@ You run in your own context and cannot see the conversation. Input: $ARGUMENTS =
 ## Steps (problem, stuck)
 1. **Confidence gate** (problem only): standard approach known, edge cases listable, being wrong cheap? Then return `Prior art: skipped – <reason>`. Never for CRUD, plain UI, renames or known-cause bugs. `stuck` always researches.
 2. **Cache**: if `docs/prior-art/<slug>.md` or the domain primer covers it, return that (for `stuck`, only if it explains the failure).
-3. **Research** ≤ 3 mature repos (age ≥ 3 y, active, many contributors, real tests, clear license): search candidates first, then read the repos in parallel (README → core file → tests → bug issues), sparse shallow clones only. For `stuck`, start from the failing output: search issues and tests for the same error or case.
+3. **Research** ≤ 3 mature repos (age ≥ 3 y, active in the last 12 months, many contributors, real tests, clear license; no demos): search candidates first, then read the repos in parallel (README → core file → tests → bug issues). For `stuck`, start from the failing output.
 4. **Decide**: A adopt a library · B learn the pattern, write lean · C design yourself with the edge cases found. License: MIT/Apache/BSD short snippets with notice; GPL/AGPL/none ideas only.
 5. **Save** `docs/prior-art/<slug>.md` from `template.md` (decision + "Revisit when").
 
