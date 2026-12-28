@@ -186,10 +186,11 @@ def version(adapter, ref):
 def classify(d, remote, local):
     if not d.get("remote_version"):
         return "new"
-    if remote != d["remote_version"]:
-        return "changed"
+    # first: pulling upstream over an unsettled repo edit would lose it without anyone being asked
     if local and d.get("spec_hash") and local != d["spec_hash"]:
         return "local-edited"
+    if remote != d["remote_version"]:
+        return "changed"
     return "in-sync"
 
 
@@ -200,6 +201,8 @@ def check_one(d):
         d["checked_version"] = version(d["adapter"], d["ref"])
         d["state"] = classify(d, d["checked_version"], local)
         d.pop("note", None)
+        if d["state"] == "local-edited" and d["checked_version"] != d["remote_version"]:
+            d["note"] = "upstream also changed: settle the repo edit first"
     except NeedAgent as e:
         d["state"], d["note"] = "agent-check", str(e)
     d["checked_at"] = now()

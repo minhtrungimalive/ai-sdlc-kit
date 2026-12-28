@@ -9,6 +9,7 @@
 - `run_state.py` warns on `done` without `running` and `times` lists untimed phases. Behaviour evals isolate the user's own settings (`--setting-sources project,local`) and report sessions that never ran as `ERROR`.
 - Fixes from a repo audit: `quality_gate` exits 2 when the `--base` branch does not exist (it used to PASS with 0 files); the guard blocks `.env.production.local`-style files and `printenv NAME`; `spec_lint` skips a feature only when a PRD cell says deferred/later, so names like "Collateral" are linted.
 - Behaviour evals score actions, not only wording: `subagent_used` (which subagents ran) and `file_changed` (what the run wrote); four scenarios moved to them.
+- Remaining audit fixes: `plan_vs_diff` keeps the dot of `.github/…`; `spec_lint` no longer reads `Promise<void>` in a code span or `<br>` as a placeholder; `spec_sync` reports `local-edited` even when upstream moved too; `spec_index` rebuilds an index older than the specs; eval `summary.json` merges by scenario on `--only` and keeps the run's model on `--rescore`; a phase sent back to `running` no longer shows negative time; the guard catches `git -c k=v push … main`.
 - 5 harder behaviour scenarios; `run_state.py times` measures wave durations; `scripts/token_audit.py`.
 ### Self-improvement round (see docs/improve/REPORT.md)
 - Parallel waves W0–W4 in autopilot; `[P]` slices in parallel worktrees (`implementer` has `isolation: worktree`); `maxTurns` on every agent.

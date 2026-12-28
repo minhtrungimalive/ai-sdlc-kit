@@ -90,3 +90,17 @@ def test_done_without_running_is_reported_untimed(tmp_path):
     out = rs(tmp_path, "times")[1]
     assert "gap-check: not timed (never marked running)" in out
     assert "spec-sync: not timed" not in out
+
+
+def test_rerun_phase_never_reports_negative_time(tmp_path, monkeypatch):
+    def at(minute, *a):
+        monkeypatch.setenv("RUN_STATE_NOW", f"2026-01-01T10:{minute:02d}:00+00:00")
+        return rs(tmp_path, *a)[1]
+
+    at(0, "start", "F01", "--size", "S")
+    at(0, "phase", "tdd-build", "running")
+    at(1, "phase", "tdd-build", "done")
+    at(5, "phase", "tdd-build", "running")  # review sent it back
+    assert "-" not in at(6, "times").split("wall")[0].replace("tdd-build", "")
+    at(7, "phase", "tdd-build", "done")
+    assert "tdd-build: 2m 0s" in at(7, "times")

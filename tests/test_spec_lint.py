@@ -139,3 +139,11 @@ def test_feature_named_like_later_is_still_linted(example):
     code, out = lint(example)
     assert "F04 has no folder" in out
     assert "F02 has no folder" not in out  # still deferred
+
+
+def test_code_spans_and_line_breaks_are_not_placeholders(example):
+    edit(example, FRD, "## Business rules", "## Business rules\n- `save()` returns `Promise<void>`; one<br>two")
+    code, out = lint(example)
+    assert "placeholder" not in out, out
+    edit(example, FRD, "## Business rules", "## Business rules\n- Owner: <team name>")
+    assert "placeholder" in lint(example)[1]

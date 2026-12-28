@@ -22,7 +22,7 @@ def planned(trd: Path):
     for line in rows:
         for m in re.findall(r"`([^`\s]+)`", line):
             if "/" in m or re.search(r"\.[a-z]{1,5}$", m):
-                out.add(m.lstrip("./"))
+                out.add(m.removeprefix("./"))  # lstrip would also eat the dot of .github/
     return sorted(out)
 
 

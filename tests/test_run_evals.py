@@ -40,3 +40,14 @@ def test_file_changed_compares_workdir_with_example_and_setup(tmp_path):
     (work / "docs/specs/PRD.md").write_text("edited")
     assert run_evals.apply_check(prd, scenario, payload) is False
     assert run_evals.apply_check(prd, scenario, {"workdir": str(tmp_path / "gone")}) is None
+
+
+def test_summary_keeps_other_scenarios_and_the_run_model(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(run_evals, "HERE", tmp_path)
+    run_evals.write_summary("l", "sonnet", [{"id": "a", "passed": 1}, {"id": "b", "passed": 1}], rescore=False)
+    path = run_evals.write_summary("l", "opus", [{"id": "b", "passed": 2}], rescore=True)
+    saved = json.loads(path.read_text())
+    assert saved["model"] == "sonnet"
+    assert [(r["id"], r["passed"]) for r in saved["rows"]] == [("a", 1), ("b", 2)]
