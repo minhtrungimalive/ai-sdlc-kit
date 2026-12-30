@@ -95,7 +95,7 @@ def check_secrets(cmd: str):
 
 
 def check_push(cmd: str):
-    for m in re.finditer(r"\bgit\s+(?:-C\s+\S+\s+)?push\b([^;&|\n]*)", cmd):
+    for m in re.finditer(r"\bgit\s+(?:-[cC]\s+\S+\s+)*push\b([^;&|\n]*)", cmd):
         args = m.group(1)
         if re.search(r"(^|\s)(--force|-f|--force-with-lease|--mirror|--delete|-d)(\s|=|$)", args) or re.search(
             r"\s\+\S", args

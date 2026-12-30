@@ -14,7 +14,7 @@ Verify against the installed version with `fresh-docs`; newer minor versions may
 
 ## Avoid in new code
 - Options API, mixins, filters, `Vue.extend`, event bus (`$on/$off`), Vuex for new stores.
-- `v-html` with user content (XSS, STD-SEC-05); `v-if` and `v-for` on the same element.
+- `v-if` and `v-for` on the same element.
 - Mutating props; deep watchers on large objects; reactive() on huge non-reactive data (use `shallowRef`/`markRaw`).
 
 ## Testing

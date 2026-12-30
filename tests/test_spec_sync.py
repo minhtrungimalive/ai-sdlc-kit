@@ -81,3 +81,14 @@ def test_check_is_concurrent_and_ordered(example):
     order = [line.split()[0] for line in out.splitlines() if line.startswith("docs/specs/slow")]
     assert order == specs
     assert elapsed < 1.5, f"took {elapsed:.2f}s; sequential would be ≥ 2s"
+
+
+def test_local_edit_is_not_hidden_by_an_upstream_change(example):
+    """Both moved: the human must settle the repo edit before the upstream text is pulled over it."""
+    p = example / PRD
+    p.write_text(p.read_text() + "\n<!-- edited in repo -->\n")
+    up = example / "upstream/notion-prd-export.md"
+    up.write_text(up.read_text() + "\nmore\n")
+    code, out = py(SYNC, example, "check")
+    assert code == 1 and state(example) == "local-edited"
+    assert "upstream also changed" in out

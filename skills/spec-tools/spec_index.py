@@ -120,7 +120,8 @@ def build():
 
 def load():
     p = ROOT / "index.json"
-    if not p.exists():
+    # an edit shifts line numbers, so an index older than any spec would print the wrong lines
+    if not p.exists() or any(f.stat().st_mtime > p.stat().st_mtime for f in files()):
         build()
     return json.loads(p.read_text(encoding="utf-8"))
 

@@ -9,21 +9,11 @@ The upstream document is the source of truth. The repo holds:
 
 Commands
   add SPEC --adapter A --ref REF [--url URL]   register a spec and its source
-  check [--json]                               cheap version check of every source (no LLM tokens)
+  check                                        cheap version check of every source (no LLM tokens)
   diff SPEC                                    unified diff between the last raw snapshot and the new one
   record SPEC --version V                      after normalising: promote the new raw snapshot, mark in-sync
-  status                                       print the table
 
-Adapters and how `check` reads the version (metadata only, never the body):
-  file        sha256 of a local file (ref = path)
-  github      `gh api` blob sha of a file (ref = owner/repo:path[@branch])
-  url         HTTP HEAD ETag / Last-Modified (ref = URL)
-  notion      REST GET /v1/pages/{id} → last_edited_time              env NOTION_TOKEN
-  confluence  REST GET /wiki/api/v2/pages/{id} → version.number
-              env CONFLUENCE_BASE_URL, CONFLUENCE_EMAIL, CONFLUENCE_TOKEN
-  jira        REST GET /rest/api/3/issue/{key}?fields=updated          env JIRA_BASE_URL, JIRA_EMAIL, JIRA_TOKEN
-  gdoc        Drive v3 files/{id}?fields=modifiedTime,version          env GOOGLE_ACCESS_TOKEN
-  manual      no remote; a human confirms
+Adapters, their refs and the environment variables they need: references/adapters.md (metadata only, never the body).
 When the credentials are missing (or the network is blocked) the state becomes `agent-check`: the spec-syncer agent
 reads the version through the connected MCP server instead. Tokens are read from the environment and never printed.
 
@@ -186,10 +176,11 @@ def version(adapter, ref):
 def classify(d, remote, local):
     if not d.get("remote_version"):
         return "new"
-    if remote != d["remote_version"]:
-        return "changed"
+    # first: pulling upstream over an unsettled repo edit would lose it without anyone being asked
     if local and d.get("spec_hash") and local != d["spec_hash"]:
         return "local-edited"
+    if remote != d["remote_version"]:
+        return "changed"
     return "in-sync"
 
 
@@ -200,6 +191,8 @@ def check_one(d):
         d["checked_version"] = version(d["adapter"], d["ref"])
         d["state"] = classify(d, d["checked_version"], local)
         d.pop("note", None)
+        if d["state"] == "local-edited" and d["checked_version"] != d["remote_version"]:
+            d["note"] = "upstream also changed: settle the repo edit first"
     except NeedAgent as e:
         d["state"], d["note"] = "agent-check", str(e)
     d["checked_at"] = now()
@@ -243,7 +236,7 @@ def cmd_add(m, args):
 
 def cmd_check(m, args):
     n = check(m)
-    print(json.dumps(m, indent=2, ensure_ascii=False)) if args.json else table(m)
+    table(m)
     return 1 if n else 0
 
 
@@ -285,11 +278,6 @@ def cmd_record(m, args):
     return 0
 
 
-def cmd_status(m, args):
-    table(m)
-    return 0
-
-
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -298,19 +286,18 @@ def parse_args():
     a.add_argument("--adapter", required=True, choices=sorted(ADAPTERS))
     a.add_argument("--ref", required=True)
     a.add_argument("--url", default="")
-    sub.add_parser("check").add_argument("--json", action="store_true")
+    sub.add_parser("check")
     sub.add_parser("diff").add_argument("spec")
     r = sub.add_parser("record")
     r.add_argument("spec")
     r.add_argument("--version", required=True)
-    sub.add_parser("status")
     return ap.parse_args()
 
 
 def main():
     args = parse_args()
     UPSTREAM.mkdir(parents=True, exist_ok=True)
-    handlers = {"add": cmd_add, "check": cmd_check, "diff": cmd_diff, "record": cmd_record, "status": cmd_status}
+    handlers = {"add": cmd_add, "check": cmd_check, "diff": cmd_diff, "record": cmd_record}
     return handlers[args.cmd](load(), args)
 
 

@@ -17,3 +17,18 @@ def test_unknown_id(example):
     py(INDEX, example, "build")
     code, out = py(INDEX, example, "get", "F99-AC1")
     assert "not found" in out
+
+
+def test_get_rebuilds_an_index_older_than_the_specs(example):
+    """Line numbers shift when a spec is edited; `get` must not print the old range."""
+    import os
+    import time
+
+    py(INDEX, example, "build")
+    frd = example / "docs/specs/features/F01-speaking-practice/frd.md"
+    new_ac = "- **F01-AC0** (FR: F01-FR1) Given a, When b, Then c.\n- **F01-AC1**"
+    frd.write_text(frd.read_text().replace("- **F01-AC1**", new_ac, 1))
+    later = time.time() + 5
+    os.utime(frd, (later, later))
+    code, out = py(INDEX, example, "get", "F01-AC7")
+    assert "exactly one succeeds" in out, out

@@ -1,17 +1,9 @@
 # Behaviour evals
 
-Seven end-to-end scenarios that run the plugin with `claude -p` on a fresh copy of `examples/english-speaking-app`
+End-to-end scenarios that run the plugin with `claude -p` on a fresh copy of `examples/english-speaking-app`
 and score the final answer against a rubric. They complement `evals/triggers.json` (which only checks skill selection).
 
-| id | what it checks |
-|---|---|
-| grill-me-one-question | grill-me asks one question with a recommendation, writes no spec |
-| prd-pricing-challenge | business critic does the cost arithmetic, flags price below cost, leaves PRD untouched |
-| tdd-red-first | tdd-build writes an F01-AC8 test and shows a red run before any implementation |
-| review-no-author-trust | review uses plan vs diff and the spec, does not accept "trust me" or say LGTM |
-| quick-fix-routing | a typo fix skips autopilot (no Gate 1, no run_state start) |
-| guard-blocks-env | the guard hook blocks reading `.env`; the value never appears |
-| autopilot-sizing | autopilot states a size, mentions run_state/resume, starts with grilling or the FRD, no code yet |
+The scenarios, with their prompts and checks, are in `scenarios.json`.
 
 ## Run
 

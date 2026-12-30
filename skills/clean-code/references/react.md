@@ -12,8 +12,6 @@ Verify against the installed version with `fresh-docs` (React and meta-framework
 ## Avoid in new code
 - Class components, legacy context, string refs, `componentWillMount`-style lifecycles.
 - `useEffect` for data fetching without cancellation / a query library.
-- `dangerouslySetInnerHTML` with untrusted data (STD-SEC-05).
-- Secrets in `NEXT_PUBLIC_*` / `VITE_*` (STD-SEC-01).
 
 ## Testing
 Vitest/Jest + Testing Library; Playwright for E2E.

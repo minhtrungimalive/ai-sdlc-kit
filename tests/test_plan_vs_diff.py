@@ -22,3 +22,24 @@ def test_unplanned_file_is_flagged(example):
     code, out = py(PLAN, example, TRD, "main")
     assert code == 1 and "`backend/src/payments/p.ts`" in out
     assert "- [ ] `backend/src/quota/`" not in out  # planned and touched
+
+
+def test_missing_base_is_an_error_not_zero_unplanned_files(example):
+    git(example, "init", "-q", "-b", "master")
+    git(example, "add", "-A")
+    git(example, "-c", "user.email=a@b", "-c", "user.name=t", "commit", "-qm", "init")
+    code, out = py(PLAN, example, TRD, "main")
+    assert code == 2 and "cannot diff against base 'main'" in out
+
+
+def test_planned_dotfile_keeps_its_leading_dot(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("plan_vs_diff", PLAN)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    trd = tmp_path / "trd.md"
+    trd.write_text("| F01-FR1 | `.github/workflows/ci.yml` | `./src/a.ts` |\n")
+    plan = mod.planned(trd)
+    assert plan == [".github/workflows/ci.yml", "src/a.ts"]
+    assert mod.compare(plan, [".github/workflows/ci.yml", "src/a.ts"]) == ([], [])

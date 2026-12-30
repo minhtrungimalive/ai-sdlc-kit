@@ -4,7 +4,7 @@
 
 **Spec-driven, autonomous software delivery for Claude Code.<br/>AI does the work. You approve at every gate.**
 
-![license](https://img.shields.io/badge/license-MIT-green) ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-black) ![skills](https://img.shields.io/badge/skills-20-blue) ![agents](https://img.shields.io/badge/agents-10-blue) ![tests](https://img.shields.io/badge/tests-85%20passing-brightgreen)
+![license](https://img.shields.io/badge/license-MIT-green) ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-black) ![skills](https://img.shields.io/badge/skills-20-blue) ![agents](https://img.shields.io/badge/agents-10-blue) ![tests](https://img.shields.io/badge/tests-95%20passing-brightgreen)
 
 </div>
 
@@ -35,7 +35,7 @@ flowchart TD
     CP -->|"spec updated, then build"| AP
 ```
 
-**Two flows.** autopilot asks first whether the spec already exists. Building your own product from an idea → **full** flow (PRD → FRD → TRD, three gates). Spec already in Notion / Jira / Docs and you only need it built → **lite** flow: pull the spec, check its gaps, answer them once, build, review, draft PR (two gates).
+**Two flows.** autopilot picks one from your request and asks only when it is unclear. Building your own product from an idea → **full** flow (PRD → FRD → TRD, three gates). Spec already in Notion / Jira / Docs and you only need it built → **lite** flow: pull the spec, check its gaps, answer them once, build, review, draft PR (two gates).
 
 You can also just talk ("build X", "review this", "split this into tasks") — each skill has a description Claude uses to route the request.
 
@@ -76,7 +76,7 @@ flowchart TD
     G2 -.->|"changes requested"| FRD
 ```
 
-After Gate 2 you can walk away: `scripts/auto-implement.sh F01` runs W3 → W4 → draft PR headless and writes open questions into the review packet instead of guessing.
+After Gate 2 of the full flow you can walk away: `scripts/auto-implement.sh F01` runs W3 → W4 → draft PR headless and writes open questions into the review packet instead of guessing.
 
 ### 3. What happens when you type `/ai-sdlc-kit:autopilot …`
 
@@ -296,7 +296,7 @@ docs/             comparison with other tools, demo script, improvement report
 |---|---|
 | `skills/spec-tools/spec_lint.py` | spec holes, traceability, constitution, change proposals, stale specs, AC↔test coverage, matrix |
 | `skills/spec-tools/spec_index.py` | `build` · `get ID` · `trace ID` · `refs ID` |
-| `skills/spec-sync/spec_sync.py` | `add` · `check` · `diff` · `record` · `status` |
+| `skills/spec-sync/spec_sync.py` | `add` · `check` · `diff` · `record` |
 | `skills/clean-code/quality_gate.py` | code quality PASS/FAIL on changed files |
 | `skills/perf-optimize/perf_check.py` | k6 / Lighthouse / bundle vs budget and baseline |
 | `skills/review/plan_vs_diff.py` | planned files vs the real diff |

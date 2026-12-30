@@ -22,14 +22,15 @@ def planned(trd: Path):
     for line in rows:
         for m in re.findall(r"`([^`\s]+)`", line):
             if "/" in m or re.search(r"\.[a-z]{1,5}$", m):
-                out.add(m.lstrip("./"))
+                out.add(m.removeprefix("./"))  # lstrip would also eat the dot of .github/
     return sorted(out)
 
 
 def changed(base):
     r = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"], capture_output=True, text=True)
-    if r.returncode != 0:
-        r = subprocess.run(["git", "diff", "--name-only", base], capture_output=True, text=True)
+    if r.returncode != 0:  # a missing base would report 0 unplanned files
+        print(f"plan_vs_diff: cannot diff against base '{base}': {r.stderr.strip()[-200:]}", file=sys.stderr)
+        sys.exit(2)
     files = [f for f in r.stdout.split() if f]
     unstaged = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout
     files += [line[3:].strip() for line in unstaged.splitlines() if line[3:].strip()]

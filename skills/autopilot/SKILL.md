@@ -39,7 +39,7 @@ AI does the legwork, the human approves at three gates (two in lite), the spec i
 | — | `ship` (draft PR) | **Gate 3: human approves merge** |
 
    Skipped in lite: primer, PRD, grill-me, business-critic, product-ui, full TRD, retro (optional); perf-optimize only if the spec has NFR numbers. Never skipped, however small the diff: `spec_lint`, the qc-reviewer pass, a red test run before code, code-reviewer ‖ security-reviewer. Gap answers go into the FRD (or back upstream with permission), never into code alone. The spec has no testable criteria, or its core flow is undefined → say so and offer full.
-4. **Autonomous mode** after Gate 2 (lite: Gate L): `scripts/auto-implement.sh F01` runs W3 → W4 → draft PR; open questions go to `decide`. Never merges.
+4. **Autonomous mode** after Gate 2 (full flow only: it needs an approved TRD): `scripts/auto-implement.sh F01` runs W3 → W4 → draft PR; open questions go to `decide`. Never merges.
 5. **Models** are pinned in each agent (haiku fetch/run, sonnet analyse/code, opus decide/review); a low-confidence result → escalate one level.
 
 ## Gate
