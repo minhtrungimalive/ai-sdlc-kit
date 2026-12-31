@@ -8,16 +8,26 @@ jobs:
   gates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { fetch-depth: 0, submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with: { python-version: "3.12" }
       - name: Spec lint (traceability, stale specs, ACs without tests)
         run: python .ai-sdlc-kit/skills/spec-tools/spec_lint.py --root docs/specs --tests src tests --strict-tests
       - name: Quality gate on changed files
         run: python .ai-sdlc-kit/skills/clean-code/quality_gate.py --base origin/${{ github.base_ref }}
-      - name: Secret scan
-        uses: gitleaks/gitleaks-action@v2
+      # Every step below must pass (STD-SEC-09, STD-SEC-10). Actions are pinned by commit:
+      # when you update one, look up the commit of the new tag.
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Code scan (semgrep)
+        run: pipx install semgrep==1.190.0 && semgrep scan --config p/default --error --metrics=off
+      - name: Dependency scan (osv-scanner)
+        run: |
+          go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.8.1
+          "$(go env GOPATH)/bin/osv-scanner" scan source --recursive .
+      - name: Tests
+        run: echo "Replace this step with your project's test command" && exit 1
       # Optional: perf_check against artifacts produced by your k6 / Lighthouse jobs
       # - run: python .ai-sdlc-kit/skills/perf-optimize/perf_check.py --k6 k6-summary.json

@@ -6,7 +6,7 @@ Blocks (exit 2, reason on stderr so the agent sees it):
   - shell commands that read a secret file (any reader or interpreter that mentions one)
   - shell commands that dump the environment (printenv, env, export, declare -x, set, echo $..._KEY)
   - git push to main/master (explicit or implicit), force pushes
-  - git commit when gitleaks finds secrets in staged changes (only if gitleaks is installed)
+  - git commit when gitleaks finds secrets in staged changes, is not installed, or fails to run
 Allowed on purpose: creating a .env from its example (`cp .env.example .env`), because it reads no secret.
 Everything else passes (exit 0).
 """
@@ -112,11 +112,20 @@ def check_push(cmd: str):
 
 
 def check_commit(cmd: str):
-    if not (re.search(r"\bgit\s+commit\b", cmd) and shutil.which("gitleaks")):
+    if not re.search(r"\bgit\s+commit\b", cmd):
         return
-    r = subprocess.run(["gitleaks", "protect", "--staged", "--redact", "--no-banner"], capture_output=True, text=True)
+    if not shutil.which("gitleaks"):
+        block(
+            "gitleaks is not installed, so staged changes cannot be scanned for secrets (STD-SEC-10). "
+            "Ask the human to install it: https://github.com/gitleaks/gitleaks#installing"
+        )
+    r = subprocess.run(
+        ["gitleaks", "protect", "--staged", "--redact", "--no-banner"], capture_output=True, text=True, cwd=CWD
+    )
     if r.returncode == 1:
         block("gitleaks found secrets in staged changes:\n" + (r.stdout + r.stderr)[-1500:])
+    if r.returncode != 0:
+        block(f"gitleaks could not scan staged changes (exit {r.returncode}):\n" + (r.stdout + r.stderr)[-1500:])
 
 
 def check_file_tool(ti):

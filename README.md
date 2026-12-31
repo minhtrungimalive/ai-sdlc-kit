@@ -225,7 +225,7 @@ Then in a project:
 Paste [`templates/CLAUDE.md.snippet`](templates/CLAUDE.md.snippet) into the project's `CLAUDE.md` so autopilot is the default.
 Specs approved? Run unattended to a draft PR: `scripts/auto-implement.sh F01`.
 
-Recommended tools (each gate reports missing ones as **not verified**, never as passed): `gh`, `gitleaks`, `semgrep`, `k6`, Playwright, ESLint/Prettier or Ruff, and the Context7 MCP server.
+Required: `gitleaks` (the guard stops every `git commit` by the agent until it is installed). Recommended tools (each gate reports missing ones as **not verified**, never as passed): `gh`, `semgrep`, `k6`, Playwright, ESLint/Prettier or Ruff, and the Context7 MCP server.
 
 ## Setup for forks and teams
 

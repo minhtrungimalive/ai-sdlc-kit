@@ -1,6 +1,10 @@
 # Changelog
 
 ## 0.2.0 (unreleased)
+### Security gates fail closed
+- The guard blocks `git commit` when gitleaks is not installed or fails to run; it used to let the commit through without a word.
+- `templates/project-ci.yml` also runs semgrep, osv-scanner and the project's tests (a placeholder that fails until it is replaced), as STD-SEC-10 asks.
+- Every GitHub Action in the kit's CI and in the project template is pinned by commit (STD-SEC-09); `tests/test_workflows.py` keeps it so.
 ### Stuck → prior art, leaner kit (see docs/improve/REPORT-20261219.md)
 - Same failure twice or no known approach → `prior-art stuck` (tdd-build, implementer, quick-fix, autopilot).
 - `domain-primer` merged into `prior-art` (domain mode); `test-cases` merged into `frd`. 20 skills; always-loaded descriptions −12%.

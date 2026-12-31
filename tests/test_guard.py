@@ -87,3 +87,31 @@ def test_bare_push_on_main_blocked(tmp_path):
 
 def test_bare_push_on_feature_allowed(tmp_path):
     assert run("Bash", cwd=_repo(tmp_path, "feat/x"), command="git push") == 0
+
+
+def _commit_with(tmp_path, gitleaks_exit):
+    """Run a commit through the guard with a PATH that holds only a fake gitleaks, or none."""
+    if gitleaks_exit is not None:
+        fake = tmp_path / "gitleaks"
+        fake.write_text(f"#!/bin/sh\nexit {gitleaks_exit}\n")
+        fake.chmod(0o755)
+    p = subprocess.run(
+        [sys.executable, str(GUARD)],
+        input=json.dumps({"tool_name": "Bash", "tool_input": {"command": "git commit -m x"}}),
+        capture_output=True,
+        text=True,
+        env={"PATH": str(tmp_path)},
+    )
+    return p.returncode, p.stderr
+
+
+def test_commit_blocked_without_gitleaks(tmp_path):
+    code, reason = _commit_with(tmp_path, None)
+    assert code == 2
+    assert "not installed" in reason
+
+
+@pytest.mark.parametrize("gitleaks_exit,expected", [(0, 0), (1, 2), (126, 2)])
+def test_commit_follows_gitleaks(tmp_path, gitleaks_exit, expected):
+    # 1 = secrets found; any other failure means the scan did not run, which is no pass either
+    assert _commit_with(tmp_path, gitleaks_exit)[0] == expected
