@@ -1,5 +1,5 @@
 {
-  "description": "ai-sdlc-kit guard: block secret files, env dumps, force/main pushes, and commits with leaked secrets",
+  "description": "ai-sdlc-kit guard: block secret files, env dumps, force/main pushes, and commits with leaked secrets or without a secret scan",
   "hooks": {
     "PreToolUse": [
       {
